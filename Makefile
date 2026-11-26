@@ -131,12 +131,12 @@ lab4-demo:  ## просування версії + два вікна моніт�
 lab4-ports:  ## Grafana :3000, Prometheus :9090, Alertmanager :9093, MLflow :5000, ml-api :8080
 	$(PWSH) -File scripts/lab4_ports.ps1
 
-images:  ## зібрати образи в Docker усередині Minikube (те саме робить lab4-up)
-	eval $$(minikube -p airq docker-env) && \
-	docker build -t airq/mlflow:lab4 -f infra/mlflow.Dockerfile . && \
-	docker build -t airq/ml-api:lab4 -f docker/ml.Dockerfile --build-arg GIT_COMMIT=$(COMMIT) . && \
-	docker build -t airq/llm-api:lab4 -f docker/llm.Dockerfile --build-arg GIT_COMMIT=$(COMMIT) . && \
+images:  ## зібрати образи в Docker і завантажити у вузол Minikube (те саме робить lab4-up)
+	docker build -t airq/mlflow:lab4 -f infra/mlflow.Dockerfile .
+	docker build -t airq/ml-api:lab4 -f docker/ml.Dockerfile --build-arg GIT_COMMIT=$(COMMIT) .
+	docker build -t airq/llm-api:lab4 -f docker/llm.Dockerfile --build-arg GIT_COMMIT=$(COMMIT) .
 	docker build -t airq/monitor:lab4 -f docker/monitor.Dockerfile --build-arg GIT_COMMIT=$(COMMIT) .
+	for i in mlflow ml-api llm-api monitor; do minikube -p airq image load airq/$$i:lab4; done
 
 drift-now:  ## позаплановий запуск задачі дрейфу (для налагодження, не для демо stretch)
 	$(KC) create job --from=cronjob/drift-monitor drift-manual-$$(date +%s)

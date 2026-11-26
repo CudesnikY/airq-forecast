@@ -260,14 +260,14 @@ pwsh scripts/lab4_up.ps1 -NoLLM                                      # без GP
 
 ### Образи
 
-Чотири образи збираються з кореня репозиторію звичайним `docker build`; скрипт спрямовує docker CLI на Docker усередині Minikube (`minikube docker-env`), тож образи одразу там і реєстр не потрібен (`imagePullPolicy: Never`):
+Чотири образи збираються з кореня репозиторію звичайним `docker build`, а потім копіюються у вузол Minikube (`minikube image load`), тож реєстр не потрібен (`imagePullPolicy: Never`):
 
 ```sh
-eval $(minikube -p airq docker-env)          # PowerShell: minikube -p airq docker-env --shell powershell | Invoke-Expression
 docker build -t airq/ml-api:lab4  -f docker/ml.Dockerfile .
 docker build -t airq/llm-api:lab4 -f docker/llm.Dockerfile .
 docker build -t airq/monitor:lab4 -f docker/monitor.Dockerfile .
 docker build -t airq/mlflow:lab4  -f infra/mlflow.Dockerfile .
+minikube -p airq image load airq/ml-api:lab4     # і так для кожного образу (make images)
 ```
 
 Кожен образ ставить лише свою групу залежностей з `uv.lock` (`uv export --only-group serve-ml | serve-llm | monitor`), тож версії бібліотек ті самі, що при навчанні. В LLM-образ ставиться CPU-збірка PyTorch тієї самої версії і запікається модель ембедингів з `configs/rag.yaml`; LLM у кластер не потрапляє, сервіс звертається до vLLM по HTTP.

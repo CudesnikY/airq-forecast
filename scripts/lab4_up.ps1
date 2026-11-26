@@ -71,33 +71,28 @@ try {
     Write-Host "host.minikube.internal = $hostIp"
 
     if (-not $SkipBuild) {
-        Step "Образи (docker build у Docker Minikube)" {
-            # docker-env спрямовує docker CLI на демон усередині Minikube: образи одразу там,
-            # реєстр не потрібен (imagePullPolicy: Never)
-            $saved = @{}
-            foreach ($l in (minikube -p $MkProfile docker-env --shell powershell)) {
-                if ($l -match '^\$Env:(\w+)\s*=\s*"(.*)"') {
-                    $saved[$Matches[1]] = [Environment]::GetEnvironmentVariable($Matches[1])
-                    Set-Item "env:$($Matches[1])" $Matches[2]
-                }
+        Step "Образи: docker build і minikube image load" {
+            # Збираємо звичайним docker build у Docker Desktop (кеш шарів між запусками),
+            # потім копіюємо образи у вузол Minikube; реєстр не потрібен (imagePullPolicy: Never).
+            # minikube docker-env тут не годиться: Docker Desktop збирає через buildx,
+            # і образ лишався в Docker Desktop, а не в Minikube (ErrImageNeverPull).
+            $images = @(
+                @("airq/mlflow:lab4", "infra/mlflow.Dockerfile"),
+                @("airq/ml-api:lab4", "docker/ml.Dockerfile"),
+                @("airq/monitor:lab4", "docker/monitor.Dockerfile")
+            )
+            if (-not $NoLLM) { $images += , @("airq/llm-api:lab4", "docker/llm.Dockerfile") }
+            foreach ($i in $images) {
+                Write-Host "--- docker build -t $($i[0]) -f $($i[1]) ."
+                docker build -t $i[0] -f $i[1] --build-arg "GIT_COMMIT=$commit" .
+                if ($LASTEXITCODE -ne 0) { throw "не зібрався $($i[0])" }
             }
-            try {
-                $images = @(
-                    @("airq/mlflow:lab4", "infra/mlflow.Dockerfile"),
-                    @("airq/ml-api:lab4", "docker/ml.Dockerfile"),
-                    @("airq/monitor:lab4", "docker/monitor.Dockerfile")
-                )
-                if (-not $NoLLM) { $images += , @("airq/llm-api:lab4", "docker/llm.Dockerfile") }
-                foreach ($i in $images) {
-                    Write-Host "--- docker build -t $($i[0]) -f $($i[1]) ."
-                    docker build -t $i[0] -f $i[1] --build-arg "GIT_COMMIT=$commit" .
-                    if ($LASTEXITCODE -ne 0) { throw "не зібрався $($i[0])" }
-                }
-                docker images "airq/*"
+            foreach ($i in $images) {
+                Write-Host "--- minikube image load $($i[0])"
+                minikube -p $MkProfile image load $i[0] --overwrite=true
+                if ($LASTEXITCODE -ne 0) { throw "не завантажився в Minikube $($i[0])" }
             }
-            finally {
-                foreach ($k in $saved.Keys) { [Environment]::SetEnvironmentVariable($k, $saved[$k]) }
-            }
+            minikube -p $MkProfile image ls --format table | Select-String "airq/"
         }
     }
 
