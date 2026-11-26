@@ -48,7 +48,10 @@ function Wait-DriftJob([datetime]$after, [int]$minutes = 9) {
 
 function Promote {
     Step "Просування нової версії без перезбирання образу" {
-        PortForward ml-api 8080 8080 | Out-Null
+        # MLflow потрібен навчанню і реєстру на цьому комп'ютері
+        PortForward mlflow 5000 5000 | Out-Null
+        WaitUrl "http://localhost:5000/health" 2 "MLflow"
+        $pfMl = PortForward ml-api 8080 8080
         WaitUrl "http://localhost:8080/health" 2 "ml-api"
         $before = Rest http://localhost:8080/version
         $imgBefore = MlImage
@@ -61,7 +64,8 @@ function Promote {
 
         Kc rollout restart deploy/ml-api
         Kc rollout status deploy/ml-api --timeout=300s
-        Stop-Forwards   # старий под зник разом зі своїм port-forward
+        # старий под зник разом зі своїм port-forward
+        Stop-Process -Id $pfMl.Id -Force -ErrorAction SilentlyContinue
         PortForward ml-api 8080 8080 | Out-Null
         WaitUrl "http://localhost:8080/health" 2 "ml-api"
         $after = Rest http://localhost:8080/version
