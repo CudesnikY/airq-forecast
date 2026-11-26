@@ -1,0 +1,4 @@
+v1  run=42bc48ac  data=7aea6b3c  git=214f51b  aliases=[]
+v2  run=0031ff33  data=7aea6b3c  git=214f51b  aliases=[]
+v3  run=8a7b84af  data=7aea6b3c  git=b4facc7  aliases=[]
+v4  run=6d1a5189  data=7aea6b3c  git=1e894dd  aliases=['challenger', 'champion']

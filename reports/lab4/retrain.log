@@ -1,0 +1,188 @@
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 13.91it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 13.89it/s]
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 42.20it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 42.03it/s]
+2026-11-26 16:35:46,237 INFO airq.retrain champion v4; вікно #4 (2026-11-26 16:30:02.535773+00:00 .. 2026-11-26 16:35:02.535773+00:00): 300 рядків з фактом
+2026-11-26 16:35:46,240 INFO airq.retrain test для порівняння: 2020 рядків (137 перетинались з вікном)
+2026-11-26 16:35:47,292 INFO airq.retrain test MAE: champion 42.051, кандидат 40.764; правило 5.4 виконано
+2026/11/26 16:35:47 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git SHA is not available. Error: Failed to initialize: Bad git executable.
+The git executable must be specified in one of the following ways:
+    - be included in your $PATH
+    - be set via $GIT_PYTHON_GIT_EXECUTABLE
+    - explicitly set via git.refresh(<full-path-to-git-executable>)
+
+All git commands will error until this is rectified.
+
+This initial message can be silenced or aggravated in the future by setting the
+$GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+    - quiet|q|silence|s|silent|none|n|0: for no message or exception
+    - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+    - error|e|exception|raise|r|2: for a raised exception
+
+Example:
+    export GIT_PYTHON_REFRESH=quiet
+
+2026/11/26 16:35:47 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git branch is not available. Error: Failed to initialize: Bad git executable.
+The git executable must be specified in one of the following ways:
+    - be included in your $PATH
+    - be set via $GIT_PYTHON_GIT_EXECUTABLE
+    - explicitly set via git.refresh(<full-path-to-git-executable>)
+
+All git commands will error until this is rectified.
+
+This initial message can be silenced or aggravated in the future by setting the
+$GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+    - quiet|q|silence|s|silent|none|n|0: for no message or exception
+    - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+    - error|e|exception|raise|r|2: for a raised exception
+
+Example:
+    export GIT_PYTHON_REFRESH=quiet
+
+2026/11/26 16:35:47 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git repository URL is not available. Error: Failed to initialize: Bad git executable.
+The git executable must be specified in one of the following ways:
+    - be included in your $PATH
+    - be set via $GIT_PYTHON_GIT_EXECUTABLE
+    - explicitly set via git.refresh(<full-path-to-git-executable>)
+
+All git commands will error until this is rectified.
+
+This initial message can be silenced or aggravated in the future by setting the
+$GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+    - quiet|q|silence|s|silent|none|n|0: for no message or exception
+    - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+    - error|e|exception|raise|r|2: for a raised exception
+
+Example:
+    export GIT_PYTHON_REFRESH=quiet
+
+/usr/local/lib/python3.12/site-packages/mlflow/types/utils.py:440: UserWarning: Hint: Inferred schema contains integer column(s). Integer columns in Python cannot represent missing values. If your input data contains missing values at inference time, it will be encoded as floats and will cause a schema enforcement error. The best way to avoid this problem is to infer the model schema based on a realistic data sample (training dataset) that includes missing values. Alternatively, you can declare integer columns as doubles (float64) whenever these columns may have missing values. See `Handling Integers With Missing Values <https://www.mlflow.org/docs/latest/models.html#handling-integers-with-missing-values>`_ for more details.
+  warnings.warn(
+2026/11/26 16:35:47 INFO mlflow.utils.uv_utils: Detected uv project: found uv.lock and pyproject.toml in /app
+2026/11/26 16:35:48 INFO mlflow.utils.uv_utils: Detected uv project: found uv.lock and pyproject.toml in /app
+2026/11/26 16:35:48 INFO mlflow.utils.environment: Detected uv project at /app. Attempting to export requirements via 'uv export'.
+2026/11/26 16:35:48 INFO mlflow.utils.uv_utils: Exported 193 dependencies via uv
+2026/11/26 16:35:48 INFO mlflow.utils.environment: Successfully exported 193 requirements from uv project. Skipping package capture based inference.
+2026/11/26 16:35:48 WARNING mlflow.utils.requirements_utils: Detected one or more mismatches between the model's dependencies and the current Python environment:
+ - aiobotocore (current: uninstalled, required: aiobotocore==3.10.0)
+ - aiohappyeyeballs (current: uninstalled, required: aiohappyeyeballs==2.7.1)
+ - aiohttp-retry (current: uninstalled, required: aiohttp-retry==2.9.1)
+ - aiohttp (current: uninstalled, required: aiohttp==3.14.5)
+ - aioitertools (current: uninstalled, required: aioitertools==0.13.0)
+ - aiosignal (current: uninstalled, required: aiosignal==1.4.0)
+ - alembic (current: uninstalled, required: alembic==1.20.1)
+ - amqp (current: uninstalled, required: amqp==5.4.2)
+ - antlr4-python3-runtime (current: uninstalled, required: antlr4-python3-runtime==4.9.3)
+ - ast-serialize (current: uninstalled, required: ast-serialize==0.13.1)
+ - asyncssh (current: uninstalled, required: asyncssh==2.24.1)
+ - atpublic (current: uninstalled, required: atpublic==9.0.0)
+ - attrs (current: uninstalled, required: attrs==26.1.0)
+ - bigtree (current: uninstalled, required: bigtree==1.5.3)
+ - billiard (current: uninstalled, required: billiard==4.3.2)
+ - blinker (current: uninstalled, required: blinker==1.9.0)
+ - boto3 (current: uninstalled, required: boto3==1.43.117)
+ - botocore (current: uninstalled, required: botocore==1.43.117)
+ - celery (current: uninstalled, required: celery==5.7.0)
+ - click-didyoumean (current: uninstalled, required: click-didyoumean==0.3.1)
+ - click-plugins (current: uninstalled, required: click-plugins==1.1.1.2)
+ - click-repl (current: uninstalled, required: click-repl==0.4.1)
+ - colorama (current: uninstalled, required: colorama==0.4.6)
+ - configobj (current: uninstalled, required: configobj==5.0.9)
+ - contourpy (current: uninstalled, required: contourpy==1.4.0)
+ - cycler (current: uninstalled, required: cycler==0.12.1)
+ - dask (current: uninstalled, required: dask==2026.8.0)
+ - dictdiffer (current: uninstalled, required: dictdiffer==0.10.0)
+ - dill (current: uninstalled, required: dill==0.4.1)
+ - diskcache (current: uninstalled, required: diskcache==5.6.3)
+ - docker (current: uninstalled, required: docker==7.2.0)
+ - dpath (current: uninstalled, required: dpath==2.2.0)
+ - dulwich (current: uninstalled, required: dulwich==1.2.21)
+ - dvc-data (current: uninstalled, required: dvc-data==3.18.3)
+ - dvc-http (current: uninstalled, required: dvc-http==2.32.0)
+ - dvc-objects (current: uninstalled, required: dvc-objects==5.3.1)
+ - dvc-render (current: uninstalled, required: dvc-render==1.0.2)
+ - dvc-s3 (current: uninstalled, required: dvc-s3==3.3.0)
+ - dvc-studio-client (current: uninstalled, required: dvc-studio-client==0.23.0)
+ - dvc-task (current: uninstalled, required: dvc-task==0.40.2)
+ - dvc (current: uninstalled, required: dvc==3.67.1)
+ - entrypoints (current: uninstalled, required: entrypoints==0.4.2)
+ - feast (current: uninstalled, required: feast==0.68.0)
+ - flask-cors (current: uninstalled, required: flask-cors==6.0.5)
+ - flask (current: uninstalled, required: flask==3.1.3)
+ - flatten-dict (current: uninstalled, required: flatten-dict==0.6.0)
+ - flufl-lock (current: uninstalled, required: flufl-lock==9.2.0)
+ - fonttools (current: uninstalled, required: fonttools==4.68.0)
+ - frozenlist (current: uninstalled, required: frozenlist==1.8.0)
+ - funcy (current: uninstalled, required: funcy==2.1)
+ - grandalf (current: uninstalled, required: grandalf==0.8)
+ - graphene (current: uninstalled, required: graphene==3.4.3)
+ - graphql-core (current: uninstalled, required: graphql-core==3.2.14)
+ - graphql-relay (current: uninstalled, required: graphql-relay==3.2.0)
+ - gto (current: uninstalled, required: gto==1.10.1)
+ - gunicorn (current: uninstalled, required: gunicorn==26.2.0)
+ - huey (current: uninstalled, required: huey==3.5.4)
+ - hydra-core (current: uninstalled, required: hydra-core==1.3.8)
+ - itsdangerous (current: uninstalled, required: itsdangerous==2.2.0)
+ - jinja2 (current: uninstalled, required: jinja2==3.1.6)
+ - jmespath (current: uninstalled, required: jmespath==1.1.0)
+ - kiwisolver (current: uninstalled, required: kiwisolver==1.5.1)
+ - kombu (current: uninstalled, required: kombu==5.7.0)
+ - librt (current: uninstalled, required: librt==0.17.0; platform_python_implementation != "PyPy")
+ - locket (current: uninstalled, required: locket==1.0.0)
+ - mako (current: uninstalled, required: mako==1.4.3)
+ - markupsafe (current: uninstalled, required: markupsafe==3.0.4)
+ - matplotlib (current: uninstalled, required: matplotlib==3.11.2)
+ - mlflow-tracing (current: uninstalled, required: mlflow-tracing==3.18.0)
+ - mmh3 (current: uninstalled, required: mmh3==5.3.1)
+ - mypy (current: uninstalled, required: mypy==2.4.1)
+ - networkx (current: uninstalled, required: networkx==3.7)
+ - omegaconf (current: uninstalled, required: omegaconf==2.3.1)
+ - orjson (current: uninstalled, required: orjson==3.13.0; implementation_name == "cpython")
+ - partd (current: uninstalled, required: partd==1.4.2)
+ - pathspec (current: uninstalled, required: pathspec==1.1.1)
+ - pillow (current: uninstalled, required: pillow==13.0.0)
+ - platformdirs (current: uninstalled, required: platformdirs==4.14.8)
+ - prompt-toolkit (current: uninstalled, required: prompt-toolkit==3.0.53)
+ - propcache (current: uninstalled, required: propcache==0.5.4)
+ - psutil (current: uninstalled, required: psutil==7.2.2)
+ - psycopg-binary (current: uninstalled, required: psycopg-binary==3.3.9; implementation_name != "pypy")
+ - psycopg-pool (current: uninstalled, required: psycopg-pool==3.3.3)
+ - psycopg (current: uninstalled, required: psycopg==3.3.9)
+ - pydantic-settings (current: uninstalled, required: pydantic-settings==2.16.3)
+ - pydot (current: uninstalled, required: pydot==4.0.1)
+ - pygit2 (current: uninstalled, required: pygit2==1.21.0)
+ - pygtrie (current: uninstalled, required: pygtrie==2.6.2)
+ - pyjwt (current: uninstalled, required: pyjwt==2.15.1)
+ - pyparsing (current: uninstalled, required: pyparsing==3.3.3)
+ - ruamel-yaml (current: uninstalled, required: ruamel-yaml==0.19.1)
+ - s3fs (current: uninstalled, required: s3fs==2026.9.0)
+ - s3transfer (current: uninstalled, required: s3transfer==0.19.3)
+ - scmrepo (current: uninstalled, required: scmrepo==3.6.2)
+ - semver (current: uninstalled, required: semver==3.1.2)
+ - shortuuid (current: uninstalled, required: shortuuid==1.0.13)
+ - shtab (current: uninstalled, required: shtab==1.13.0)
+ - sqltrie (current: uninstalled, required: sqltrie==0.11.3)
+ - tabulate (current: uninstalled, required: tabulate==0.10.0)
+ - toml (current: uninstalled, required: toml==0.10.2)
+ - tomlkit (current: uninstalled, required: tomlkit==0.15.2)
+ - toolz (current: uninstalled, required: toolz==1.2.0)
+ - typeguard (current: uninstalled, required: typeguard==4.6.1)
+ - types-greenlet (current: uninstalled, required: types-greenlet==3.5.0.20260518)
+ - tzlocal (current: uninstalled, required: tzlocal==5.4.5)
+ - uvicorn-worker (current: uninstalled, required: uvicorn-worker==0.4.0)
+ - vine (current: uninstalled, required: vine==5.1.0)
+ - voluptuous (current: uninstalled, required: voluptuous==0.16.0)
+ - werkzeug (current: uninstalled, required: werkzeug==3.1.9)
+ - yarl (current: uninstalled, required: yarl==1.25.1)
+ - zc-lockfile (current: uninstalled, required: zc-lockfile==4.1)
+To fix the mismatches, call `mlflow.pyfunc.get_model_dependencies(model_uri)` to fetch the model's environment and install dependencies using the resulting environment file.
+🏃 View run retrain-on-alert at: http://mlflow:5000/#/experiments/1/runs/adb55e34f1ee4e6aa786942abb6c49e6
+🧪 View experiment at: http://mlflow:5000/#/experiments/1
+Registered model 'airq-pm25-next-day' already exists. Creating a new version of this model...
+2026/11/26 16:35:49 INFO mlflow.store.model_registry.abstract_store: Waiting up to 300 seconds for model version to finish creation. Model name: airq-pm25-next-day, version 5
+Created version '5' of model 'airq-pm25-next-day'.
+2026-11-26 16:35:50,037 INFO airq.retrain зареєстровано v5 з аліасом challenger (run adb55e34f1ee4e6aa786942abb6c49e6); champion лишається v4

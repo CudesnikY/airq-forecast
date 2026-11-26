@@ -1,0 +1,2 @@
+NAME                 STATUS     COMPLETIONS   DURATION   AGE   CONTAINERS   IMAGES              SELECTOR
+retrain-da10653285   Complete   1/1           13s        18s   retrain      airq/monitor:lab4   batch.kubernetes.io/controller-uid=288ea87c-70f4-4481-9d3a-4982e77a08b7

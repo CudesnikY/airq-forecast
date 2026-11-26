@@ -1,0 +1,35 @@
+{
+    "annotations":  {
+                        "description":  "Нормована відстань Вассерштейна до train 0.250 вища за поріг 0.15 в останньому вікні моніторингу (300 запитів). Перевірте датчики PM2.5 і звіт Evidently в MLflow (експеримент airq-monitoring).",
+                        "runbook":  "docs/design.md#66-моніторинг-і-сповіщення",
+                        "summary":  "Дрейф вхідної ознаки pm25_mean"
+                    },
+    "endsAt":  "2026-11-26T16:39:25.715Z",
+    "fingerprint":  "c6de79de3af09b55",
+    "receivers":  [
+                      {
+                          "name":  "drift"
+                      }
+                  ],
+    "startsAt":  "2026-11-26T16:35:25.715Z",
+    "status":  {
+                   "inhibitedBy":  [
+
+                                   ],
+                   "mutedBy":  [
+
+                               ],
+                   "silencedBy":  [
+
+                                  ],
+                   "state":  "active"
+               },
+    "updatedAt":  "2026-11-26T16:35:40.624Z",
+    "generatorURL":  "http://prometheus-6859c7489b-47grx:9090/graph?g0.expr=airq_drift_score%7Bmethod%3D%22wasserstein%22%7D+%3E+on+%28feature%29+airq_drift_alert_threshold\u0026g0.tab=1",
+    "labels":  {
+                   "alertname":  "AirqInputDrift",
+                   "feature":  "pm25_mean",
+                   "severity":  "warning",
+                   "team":  "ml"
+               }
+}

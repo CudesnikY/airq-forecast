@@ -1,0 +1,483 @@
+﻿**********************
+Начало записи сценария Windows PowerShell
+Время начала: 20261126172644
+Имя пользователя: DESKTOP-538Q2CV\Andrii
+Запуск от имени пользователя: DESKTOP-538Q2CV\Andrii
+Имя конфигурации: 
+Компьютер: DESKTOP-538Q2CV (Microsoft Windows NT 10.0.26200.0)
+Ведущее приложение: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File scripts\lab4_demo.ps1
+ИД процесса: 39952
+PSVersion: 5.1.26100.9711
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9711
+BuildVersion: 10.0.26100.9711
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+
+=== Просування нової версії без перезбирання образу  [0 с] ===
+MLflow відповідає
+ml-api відповідає
+до: модель v3, образ sha256:3af5f6db3b548bdfd8fc25d68893505d30be9e86d2972abb07cb4ef8d679a398
+
+
+
+
+ml-api відповідає
+після: модель v4, образ sha256:3af5f6db3b548bdfd8fc25d68893505d30be9e86d2972abb07cb4ef8d679a398
+v3 -> v4, той самий образ: True
+
+=== Port-forward: ml-api, Prometheus, Alertmanager  [34 с] ===
+ml-api відповідає
+Prometheus відповідає
+Alertmanager відповідає
+
+=== Вікно 1: рядки без змін (baseline)  [35 с] ===
+  "mode": "baseline",
+  "rows": 300,
+  "errors": 0,
+  "seed": 1,
+  "source": "held-out 2016-03-01..2017-02-27 (validation + test)",
+  "started_utc": "2026-11-26T16:27:23+00:00",
+  "finished_utc": "2026-11-26T16:27:29+00:00",
+  "latency_p50_ms": 14.1,
+  "latency_p95_ms": 16.5
+}
+чекаю запуск CronJob drift-monitor (525 с лишилось)
+чекаю запуск CronJob drift-monitor (510 с лишилось)
+чекаю запуск CronJob drift-monitor (495 с лишилось)
+чекаю запуск CronJob drift-monitor (480 с лишилось)
+чекаю запуск CronJob drift-monitor (465 с лишилось)
+чекаю запуск CronJob drift-monitor (449 с лишилось)
+чекаю запуск CronJob drift-monitor (434 с лишилось)
+чекаю запуск CronJob drift-monitor (419 с лишилось)
+чекаю запуск CronJob drift-monitor (404 с лишилось)
+чекаю запуск CronJob drift-monitor (389 с лишилось)
+чекаю запуск CronJob drift-monitor (374 с лишилось)
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 17.00it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 16.97it/s]
+2026-11-26 16:30:04,012 INFO airq.drift вікно 16:25:02 .. 16:30:02: 301 запитів, 300 з фактом; champion v4
+2026-11-26 16:30:11,307 INFO airq.drift pm25_mean: відстань 0.059 (поріг 0.15); частка колонок з дрейфом 0.33; MAE вікна 34.54 (baseline 45.95)
+2026/11/26 16:30:11 INFO mlflow.tracking.fluent: Experiment with name 'airq-monitoring' does not exist. Creating a new experiment.
+2026/11/26 16:30:11 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git SHA is not available. Error: Failed to initialize: Bad git executable.
+The git executable must be specified in one of the following ways:
+    - be included in your $PATH
+    - be set via $GIT_PYTHON_GIT_EXECUTABLE
+    - explicitly set via git.refresh(<full-path-to-git-executable>)
+
+All git commands will error until this is rectified.
+
+This initial message can be silenced or aggravated in the future by setting the
+$GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+    - quiet|q|silence|s|silent|none|n|0: for no message or exception
+    - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+    - error|e|exception|raise|r|2: for a raised exception
+
+Example:
+    export GIT_PYTHON_REFRESH=quiet
+
+2026/11/26 16:30:11 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git branch is not available. Error: Failed to initialize: Bad git executable.
+The git executable must be specified in one of the following ways:
+    - be included in your $PATH
+    - be set via $GIT_PYTHON_GIT_EXECUTABLE
+    - explicitly set via git.refresh(<full-path-to-git-executable>)
+
+All git commands will error until this is rectified.
+
+This initial message can be silenced or aggravated in the future by setting the
+$GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+    - quiet|q|silence|s|silent|none|n|0: for no message or exception
+    - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+    - error|e|exception|raise|r|2: for a raised exception
+
+Example:
+    export GIT_PYTHON_REFRESH=quiet
+
+2026/11/26 16:30:11 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git repository URL is not available. Error: Failed to initialize: Bad git executable.
+The git executable must be specified in one of the following ways:
+    - be included in your $PATH
+    - be set via $GIT_PYTHON_GIT_EXECUTABLE
+    - explicitly set via git.refresh(<full-path-to-git-executable>)
+
+All git commands will error until this is rectified.
+
+This initial message can be silenced or aggravated in the future by setting the
+$GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+    - quiet|q|silence|s|silent|none|n|0: for no message or exception
+    - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+    - error|e|exception|raise|r|2: for a raised exception
+
+Example:
+    export GIT_PYTHON_REFRESH=quiet
+
+🏃 View run window-20261126-1630 at: http://mlflow:5000/#/experiments/3/runs/1eef33df32b94fdabeb22a0e59146bb7
+🧪 View experiment at: http://mlflow:5000/#/experiments/3
+2026-11-26 16:30:11,891 INFO airq.drift метрики відправлено в Pushgateway pushgateway:9091
+
+=== Вікно 2: зсув (configs/monitoring.yaml, injection)  [211 с] ===
+
+чекаю запуск CronJob drift-monitor (525 с лишилось)
+чекаю запуск CronJob drift-monitor (510 с лишилось)
+чекаю запуск CronJob drift-monitor (495 с лишилось)
+чекаю запуск CronJob drift-monitor (480 с лишилось)
+чекаю запуск CronJob drift-monitor (465 с лишилось)
+чекаю запуск CronJob drift-monitor (449 с лишилось)
+чекаю запуск CronJob drift-monitor (434 с лишилось)
+чекаю запуск CronJob drift-monitor (419 с лишилось)
+чекаю запуск CronJob drift-monitor (404 с лишилось)
+чекаю запуск CronJob drift-monitor (389 с лишилось)
+чекаю запуск CronJob drift-monitor (374 с лишилось)
+чекаю запуск CronJob drift-monitor (359 с лишилось)
+чекаю запуск CronJob drift-monitor (344 с лишилось)
+чекаю запуск CronJob drift-monitor (329 с лишилось)
+чекаю запуск CronJob drift-monitor (314 с лишилось)
+чекаю запуск CronJob drift-monitor (299 с лишилось)
+чекаю запуск CronJob drift-monitor (284 с лишилось)
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 17.89it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 17.85it/s]
+2026-11-26 16:35:04,109 INFO airq.drift вікно 16:30:02 .. 16:35:02: 300 запитів, 300 з фактом; champion v4
+2026-11-26 16:35:10,674 INFO airq.drift pm25_mean: відстань 0.250 (поріг 0.15); частка колонок з дрейфом 0.53; MAE вікна 36.65 (baseline 54.07)
+2026/11/26 16:35:10 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git SHA is not available. Error: Failed to initialize: Bad git executable.
+The git executable must be specified in one of the following ways:
+    - be included in your $PATH
+    - be set via $GIT_PYTHON_GIT_EXECUTABLE
+    - explicitly set via git.refresh(<full-path-to-git-executable>)
+
+All git commands will error until this is rectified.
+
+This initial message can be silenced or aggravated in the future by setting the
+$GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+    - quiet|q|silence|s|silent|none|n|0: for no message or exception
+    - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+    - error|e|exception|raise|r|2: for a raised exception
+
+Example:
+    export GIT_PYTHON_REFRESH=quiet
+
+2026/11/26 16:35:10 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git branch is not available. Error: Failed to initialize: Bad git executable.
+The git executable must be specified in one of the following ways:
+    - be included in your $PATH
+    - be set via $GIT_PYTHON_GIT_EXECUTABLE
+    - explicitly set via git.refresh(<full-path-to-git-executable>)
+
+All git commands will error until this is rectified.
+
+This initial message can be silenced or aggravated in the future by setting the
+$GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+    - quiet|q|silence|s|silent|none|n|0: for no message or exception
+    - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+    - error|e|exception|raise|r|2: for a raised exception
+
+Example:
+    export GIT_PYTHON_REFRESH=quiet
+
+2026/11/26 16:35:10 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git repository URL is not available. Error: Failed to initialize: Bad git executable.
+The git executable must be specified in one of the following ways:
+    - be included in your $PATH
+    - be set via $GIT_PYTHON_GIT_EXECUTABLE
+    - explicitly set via git.refresh(<full-path-to-git-executable>)
+
+All git commands will error until this is rectified.
+
+This initial message can be silenced or aggravated in the future by setting the
+$GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+    - quiet|q|silence|s|silent|none|n|0: for no message or exception
+    - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+    - error|e|exception|raise|r|2: for a raised exception
+
+Example:
+    export GIT_PYTHON_REFRESH=quiet
+
+🏃 View run window-20261126-1635 at: http://mlflow:5000/#/experiments/3/runs/283e965a9a98425b9319068a1f14f34a
+🧪 View experiment at: http://mlflow:5000/#/experiments/3
+2026-11-26 16:35:11,219 INFO airq.drift метрики відправлено в Pushgateway pushgateway:9091
+
+=== Сповіщення в Alertmanager  [518 с] ===
+{
+    "annotations":  {
+                        "description":  "Нормована відстань Вассерштейна до train 0.250 вища за поріг 0.15 в останньому вікні моніторингу (300 запитів). Перевірте датчики PM2.5 і звіт Evidently в MLflow (експеримент airq-monitoring).",
+                        "runbook":  "docs/design.md#66-моніторинг-і-сповіщення",
+                        "summary":  "Дрейф вхідної ознаки pm25_mean"
+                    },
+    "endsAt":  "2026-11-26T16:39:25.715Z",
+    "fingerprint":  "c6de79de3af09b55",
+    "receivers":  [
+                      {
+                          "name":  "drift"
+                      }
+                  ],
+    "startsAt":  "2026-11-26T16:35:25.715Z",
+    "status":  {
+                   "inhibitedBy":  [
+
+                                   ],
+                   "mutedBy":  [
+
+                               ],
+                   "silencedBy":  [
+
+                                  ],
+                   "state":  "active"
+               },
+    "updatedAt":  "2026-11-26T16:35:40.624Z",
+    "generatorURL":  "http://prometheus-6859c7489b-47grx:9090/graph?g0.expr=airq_drift_score%7Bmethod%3D%22wasserstein%22%7D+%3E+on+%28feature%29+airq_drift_alert_threshold\u0026g0.tab=1",
+    "labels":  {
+                   "alertname":  "AirqInputDrift",
+                   "feature":  "pm25_mean",
+                   "severity":  "warning",
+                   "team":  "ml"
+               }
+}
+Перевірте Telegram: має прийти повідомлення AirqInputDrift
+
+=== Stretch: Job перенавчання, створений сповіщенням  [538 с] ===
+чекаю Job перенавчання...
+NAME                 STATUS     COMPLETIONS   DURATION   AGE   CONTAINERS   IMAGES              SELECTOR
+retrain-da10653285   Complete   1/1           13s        18s   retrain      airq/monitor:lab4   batch.kubernetes.io/controller-uid=288ea87c-70f4-4481-9d3a-4982e77a08b7
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 13.91it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 13.89it/s]
+
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 42.20it/s]
+Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 42.03it/s]
+2026-11-26 16:35:46,237 INFO airq.retrain champion v4; вікно #4 (2026-11-26 16:30:02.535773+00:00 .. 2026-11-26 16:35:02.535773+00:00): 300 рядків з фактом
+2026-11-26 16:35:46,240 INFO airq.retrain test для порівняння: 2020 рядків (137 перетинались з вікном)
+2026-11-26 16:35:47,292 INFO airq.retrain test MAE: champion 42.051, кандидат 40.764; правило 5.4 виконано
+2026/11/26 16:35:47 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git SHA is not available. Error: Failed to initialize: Bad git executable.
+The git executable must be specified in one of the following ways:
+    - be included in your $PATH
+    - be set via $GIT_PYTHON_GIT_EXECUTABLE
+    - explicitly set via git.refresh(<full-path-to-git-executable>)
+
+All git commands will error until this is rectified.
+
+This initial message can be silenced or aggravated in the future by setting the
+$GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+    - quiet|q|silence|s|silent|none|n|0: for no message or exception
+    - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+    - error|e|exception|raise|r|2: for a raised exception
+
+Example:
+    export GIT_PYTHON_REFRESH=quiet
+
+2026/11/26 16:35:47 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git branch is not available. Error: Failed to initialize: Bad git executable.
+The git executable must be specified in one of the following ways:
+    - be included in your $PATH
+    - be set via $GIT_PYTHON_GIT_EXECUTABLE
+    - explicitly set via git.refresh(<full-path-to-git-executable>)
+
+All git commands will error until this is rectified.
+
+This initial message can be silenced or aggravated in the future by setting the
+$GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+    - quiet|q|silence|s|silent|none|n|0: for no message or exception
+    - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+    - error|e|exception|raise|r|2: for a raised exception
+
+Example:
+    export GIT_PYTHON_REFRESH=quiet
+
+2026/11/26 16:35:47 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git repository URL is not available. Error: Failed to initialize: Bad git executable.
+The git executable must be specified in one of the following ways:
+    - be included in your $PATH
+    - be set via $GIT_PYTHON_GIT_EXECUTABLE
+    - explicitly set via git.refresh(<full-path-to-git-executable>)
+
+All git commands will error until this is rectified.
+
+This initial message can be silenced or aggravated in the future by setting the
+$GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+    - quiet|q|silence|s|silent|none|n|0: for no message or exception
+    - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+    - error|e|exception|raise|r|2: for a raised exception
+
+Example:
+    export GIT_PYTHON_REFRESH=quiet
+
+/usr/local/lib/python3.12/site-packages/mlflow/types/utils.py:440: UserWarning: Hint: Inferred schema contains integer column(s). Integer columns in Python cannot represent missing values. If your input data contains missing values at inference time, it will be encoded as floats and will cause a schema enforcement error. The best way to avoid this problem is to infer the model schema based on a realistic data sample (training dataset) that includes missing values. Alternatively, you can declare integer columns as doubles (float64) whenever these columns may have missing values. See `Handling Integers With Missing Values <https://www.mlflow.org/docs/latest/models.html#handling-integers-with-missing-values>`_ for more details.
+  warnings.warn(
+2026/11/26 16:35:47 INFO mlflow.utils.uv_utils: Detected uv project: found uv.lock and pyproject.toml in /app
+2026/11/26 16:35:48 INFO mlflow.utils.uv_utils: Detected uv project: found uv.lock and pyproject.toml in /app
+2026/11/26 16:35:48 INFO mlflow.utils.environment: Detected uv project at /app. Attempting to export requirements via 'uv export'.
+2026/11/26 16:35:48 INFO mlflow.utils.uv_utils: Exported 193 dependencies via uv
+2026/11/26 16:35:48 INFO mlflow.utils.environment: Successfully exported 193 requirements from uv project. Skipping package capture based inference.
+2026/11/26 16:35:48 WARNING mlflow.utils.requirements_utils: Detected one or more mismatches between the model's dependencies and the current Python environment:
+ - aiobotocore (current: uninstalled, required: aiobotocore==3.10.0)
+ - aiohappyeyeballs (current: uninstalled, required: aiohappyeyeballs==2.7.1)
+ - aiohttp-retry (current: uninstalled, required: aiohttp-retry==2.9.1)
+ - aiohttp (current: uninstalled, required: aiohttp==3.14.5)
+ - aioitertools (current: uninstalled, required: aioitertools==0.13.0)
+ - aiosignal (current: uninstalled, required: aiosignal==1.4.0)
+ - alembic (current: uninstalled, required: alembic==1.20.1)
+ - amqp (current: uninstalled, required: amqp==5.4.2)
+ - antlr4-python3-runtime (current: uninstalled, required: antlr4-python3-runtime==4.9.3)
+ - ast-serialize (current: uninstalled, required: ast-serialize==0.13.1)
+ - asyncssh (current: uninstalled, required: asyncssh==2.24.1)
+ - atpublic (current: uninstalled, required: atpublic==9.0.0)
+ - attrs (current: uninstalled, required: attrs==26.1.0)
+ - bigtree (current: uninstalled, required: bigtree==1.5.3)
+ - billiard (current: uninstalled, required: billiard==4.3.2)
+ - blinker (current: uninstalled, required: blinker==1.9.0)
+ - boto3 (current: uninstalled, required: boto3==1.43.117)
+ - botocore (current: uninstalled, required: botocore==1.43.117)
+ - celery (current: uninstalled, required: celery==5.7.0)
+ - click-didyoumean (current: uninstalled, required: click-didyoumean==0.3.1)
+ - click-plugins (current: uninstalled, required: click-plugins==1.1.1.2)
+ - click-repl (current: uninstalled, required: click-repl==0.4.1)
+ - colorama (current: uninstalled, required: colorama==0.4.6)
+ - configobj (current: uninstalled, required: configobj==5.0.9)
+ - contourpy (current: uninstalled, required: contourpy==1.4.0)
+ - cycler (current: uninstalled, required: cycler==0.12.1)
+ - dask (current: uninstalled, required: dask==2026.8.0)
+ - dictdiffer (current: uninstalled, required: dictdiffer==0.10.0)
+ - dill (current: uninstalled, required: dill==0.4.1)
+ - diskcache (current: uninstalled, required: diskcache==5.6.3)
+ - docker (current: uninstalled, required: docker==7.2.0)
+ - dpath (current: uninstalled, required: dpath==2.2.0)
+ - dulwich (current: uninstalled, required: dulwich==1.2.21)
+ - dvc-data (current: uninstalled, required: dvc-data==3.18.3)
+ - dvc-http (current: uninstalled, required: dvc-http==2.32.0)
+ - dvc-objects (current: uninstalled, required: dvc-objects==5.3.1)
+ - dvc-render (current: uninstalled, required: dvc-render==1.0.2)
+ - dvc-s3 (current: uninstalled, required: dvc-s3==3.3.0)
+ - dvc-studio-client (current: uninstalled, required: dvc-studio-client==0.23.0)
+ - dvc-task (current: uninstalled, required: dvc-task==0.40.2)
+ - dvc (current: uninstalled, required: dvc==3.67.1)
+ - entrypoints (current: uninstalled, required: entrypoints==0.4.2)
+ - feast (current: uninstalled, required: feast==0.68.0)
+ - flask-cors (current: uninstalled, required: flask-cors==6.0.5)
+ - flask (current: uninstalled, required: flask==3.1.3)
+ - flatten-dict (current: uninstalled, required: flatten-dict==0.6.0)
+ - flufl-lock (current: uninstalled, required: flufl-lock==9.2.0)
+ - fonttools (current: uninstalled, required: fonttools==4.68.0)
+ - frozenlist (current: uninstalled, required: frozenlist==1.8.0)
+ - funcy (current: uninstalled, required: funcy==2.1)
+ - grandalf (current: uninstalled, required: grandalf==0.8)
+ - graphene (current: uninstalled, required: graphene==3.4.3)
+ - graphql-core (current: uninstalled, required: graphql-core==3.2.14)
+ - graphql-relay (current: uninstalled, required: graphql-relay==3.2.0)
+ - gto (current: uninstalled, required: gto==1.10.1)
+ - gunicorn (current: uninstalled, required: gunicorn==26.2.0)
+ - huey (current: uninstalled, required: huey==3.5.4)
+ - hydra-core (current: uninstalled, required: hydra-core==1.3.8)
+ - itsdangerous (current: uninstalled, required: itsdangerous==2.2.0)
+ - jinja2 (current: uninstalled, required: jinja2==3.1.6)
+ - jmespath (current: uninstalled, required: jmespath==1.1.0)
+ - kiwisolver (current: uninstalled, required: kiwisolver==1.5.1)
+ - kombu (current: uninstalled, required: kombu==5.7.0)
+ - librt (current: uninstalled, required: librt==0.17.0; platform_python_implementation != "PyPy")
+ - locket (current: uninstalled, required: locket==1.0.0)
+ - mako (current: uninstalled, required: mako==1.4.3)
+ - markupsafe (current: uninstalled, required: markupsafe==3.0.4)
+ - matplotlib (current: uninstalled, required: matplotlib==3.11.2)
+ - mlflow-tracing (current: uninstalled, required: mlflow-tracing==3.18.0)
+ - mmh3 (current: uninstalled, required: mmh3==5.3.1)
+ - mypy (current: uninstalled, required: mypy==2.4.1)
+ - networkx (current: uninstalled, required: networkx==3.7)
+ - omegaconf (current: uninstalled, required: omegaconf==2.3.1)
+ - orjson (current: uninstalled, required: orjson==3.13.0; implementation_name == "cpython")
+ - partd (current: uninstalled, required: partd==1.4.2)
+ - pathspec (current: uninstalled, required: pathspec==1.1.1)
+ - pillow (current: uninstalled, required: pillow==13.0.0)
+ - platformdirs (current: uninstalled, required: platformdirs==4.14.8)
+ - prompt-toolkit (current: uninstalled, required: prompt-toolkit==3.0.53)
+ - propcache (current: uninstalled, required: propcache==0.5.4)
+ - psutil (current: uninstalled, required: psutil==7.2.2)
+ - psycopg-binary (current: uninstalled, required: psycopg-binary==3.3.9; implementation_name != "pypy")
+ - psycopg-pool (current: uninstalled, required: psycopg-pool==3.3.3)
+ - psycopg (current: uninstalled, required: psycopg==3.3.9)
+ - pydantic-settings (current: uninstalled, required: pydantic-settings==2.16.3)
+ - pydot (current: uninstalled, required: pydot==4.0.1)
+ - pygit2 (current: uninstalled, required: pygit2==1.21.0)
+ - pygtrie (current: uninstalled, required: pygtrie==2.6.2)
+ - pyjwt (current: uninstalled, required: pyjwt==2.15.1)
+ - pyparsing (current: uninstalled, required: pyparsing==3.3.3)
+ - ruamel-yaml (current: uninstalled, required: ruamel-yaml==0.19.1)
+ - s3fs (current: uninstalled, required: s3fs==2026.9.0)
+ - s3transfer (current: uninstalled, required: s3transfer==0.19.3)
+ - scmrepo (current: uninstalled, required: scmrepo==3.6.2)
+ - semver (current: uninstalled, required: semver==3.1.2)
+ - shortuuid (current: uninstalled, required: shortuuid==1.0.13)
+ - shtab (current: uninstalled, required: shtab==1.13.0)
+ - sqltrie (current: uninstalled, required: sqltrie==0.11.3)
+ - tabulate (current: uninstalled, required: tabulate==0.10.0)
+ - toml (current: uninstalled, required: toml==0.10.2)
+ - tomlkit (current: uninstalled, required: tomlkit==0.15.2)
+ - toolz (current: uninstalled, required: toolz==1.2.0)
+ - typeguard (current: uninstalled, required: typeguard==4.6.1)
+ - types-greenlet (current: uninstalled, required: types-greenlet==3.5.0.20260518)
+ - tzlocal (current: uninstalled, required: tzlocal==5.4.5)
+ - uvicorn-worker (current: uninstalled, required: uvicorn-worker==0.4.0)
+ - vine (current: uninstalled, required: vine==5.1.0)
+ - voluptuous (current: uninstalled, required: voluptuous==0.16.0)
+ - werkzeug (current: uninstalled, required: werkzeug==3.1.9)
+ - yarl (current: uninstalled, required: yarl==1.25.1)
+ - zc-lockfile (current: uninstalled, required: zc-lockfile==4.1)
+To fix the mismatches, call `mlflow.pyfunc.get_model_dependencies(model_uri)` to fetch the model's environment and install dependencies using the resulting environment file.
+🏃 View run retrain-on-alert at: http://mlflow:5000/#/experiments/1/runs/adb55e34f1ee4e6aa786942abb6c49e6
+🧪 View experiment at: http://mlflow:5000/#/experiments/1
+Registered model 'airq-pm25-next-day' already exists. Creating a new version of this model...
+2026/11/26 16:35:49 INFO mlflow.store.model_registry.abstract_store: Waiting up to 300 seconds for model version to finish creation. Model name: airq-pm25-next-day, version 5
+Created version '5' of model 'airq-pm25-next-day'.
+2026-11-26 16:35:50,037 INFO airq.retrain зареєстровано v5 з аліасом challenger (run adb55e34f1ee4e6aa786942abb6c49e6); champion лишається v4
+
+=== Ряди Prometheus за останню годину  [554 с] ===
+зараз pm25_mean: 0.24953902461724176
+
+=== Стан кластера  [554 с] ===
+NAME                                READY   STATUS      RESTARTS   AGE     IP            NODE   NOMINATED NODE   READINESS GATES
+pod/alert-hook-6dbbbbf78f-jljrk     1/1     Running     0          19m     10.244.0.17   airq   <none>           <none>
+pod/alertmanager-77fd5fd7f4-5w5xl   1/1     Running     0          26m     10.244.0.4    airq   <none>           <none>
+pod/drift-monitor-29928500-cpflj    0/1     Completed   0          15m     10.244.0.22   airq   <none>           <none>
+pod/drift-monitor-29928505-dqw75    0/1     Completed   0          10m     10.244.0.23   airq   <none>           <none>
+pod/drift-monitor-29928510-crkwz    0/1     Completed   0          5m58s   10.244.0.25   airq   <none>           <none>
+pod/drift-monitor-29928515-7hw7k    0/1     Completed   0          58s     10.244.0.26   airq   <none>           <none>
+pod/grafana-9694fb9df-6bpb6         1/1     Running     0          26m     10.244.0.5    airq   <none>           <none>
+pod/llm-api-65849f88f5-422fv        1/1     Running     0          19m     10.244.0.20   airq   <none>           <none>
+pod/ml-api-776bb99cf7-9sb8w         1/1     Running     0          8m52s   10.244.0.24   airq   <none>           <none>
+pod/mlflow-65596575cb-mb6zv         1/1     Running     0          17m     10.244.0.21   airq   <none>           <none>
+pod/prometheus-6859c7489b-47grx     1/1     Running     0          26m     10.244.0.9    airq   <none>           <none>
+pod/pushgateway-5696c77956-n5f77    1/1     Running     0          26m     10.244.0.10   airq   <none>           <none>
+pod/retrain-da10653285-vj8pq        0/1     Completed   0          18s     10.244.0.27   airq   <none>           <none>
+
+NAME                   TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)    AGE   SELECTOR
+service/alert-hook     ClusterIP   10.102.118.250   <none>        8080/TCP   26m   app=alert-hook
+service/alertmanager   ClusterIP   10.100.150.205   <none>        9093/TCP   26m   app=alertmanager
+service/grafana        ClusterIP   10.107.194.3     <none>        3000/TCP   26m   app=grafana
+service/llm-api        ClusterIP   10.97.17.219     <none>        8080/TCP   26m   app=llm-api
+service/ml-api         ClusterIP   10.96.184.151    <none>        8080/TCP   26m   app=ml-api
+service/mlflow         ClusterIP   10.104.221.136   <none>        5000/TCP   26m   app=mlflow
+service/postgres       ClusterIP   10.96.114.53     <none>        5432/TCP   26m   <none>
+service/prometheus     ClusterIP   10.106.13.46     <none>        9090/TCP   26m   app=prometheus
+service/pushgateway    ClusterIP   10.108.20.40     <none>        9091/TCP   26m   app=pushgateway
+service/s3             ClusterIP   10.100.73.220    <none>        9000/TCP   26m   <none>
+service/vllm           ClusterIP   10.98.30.19      <none>        8000/TCP   26m   <none>
+
+NAME                          SCHEDULE      TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE   CONTAINERS   IMAGES              SELECTOR
+cronjob.batch/drift-monitor   */5 * * * *   Etc/UTC    False     0        58s             26m   drift        airq/monitor:lab4   <none>
+
+NAME                               STATUS     COMPLETIONS   DURATION   AGE     CONTAINERS   IMAGES              SELECTOR
+job.batch/drift-monitor-29928490   Failed     0/1           25m        25m     drift        airq/monitor:lab4   batch.kubernetes.io/controller-uid=9853b216-67f0-4447-a140-6d497cfb0503
+job.batch/drift-monitor-29928495   Failed     0/1           20m        20m     drift        airq/monitor:lab4   batch.kubernetes.io/controller-uid=5785ea10-04b9-445c-a8ce-97894a901f9c
+job.batch/drift-monitor-29928500   Complete   1/1           7s         15m     drift        airq/monitor:lab4   batch.kubernetes.io/controller-uid=21d6ac97-95fe-430f-af67-4fd329ccd637
+job.batch/drift-monitor-29928505   Complete   1/1           6s         10m     drift        airq/monitor:lab4   batch.kubernetes.io/controller-uid=5b635171-005d-43e7-8780-2a3768571733
+job.batch/drift-monitor-29928510   Complete   1/1           14s        5m58s   drift        airq/monitor:lab4   batch.kubernetes.io/controller-uid=9e3744c1-2141-4da1-a385-e005183ad770
+job.batch/drift-monitor-29928515   Complete   1/1           14s        58s     drift        airq/monitor:lab4   batch.kubernetes.io/controller-uid=2962867e-fb2e-4f76-8583-142a7a811a77
+job.batch/retrain-da10653285       Complete   1/1           13s        18s     retrain      airq/monitor:lab4   batch.kubernetes.io/controller-uid=288ea87c-70f4-4481-9d3a-4982e77a08b7
+
+Grafana: http://localhost:3000 (дашборд airq: сервіси і дрейф). Зробіть скріншот,
+на якому видно обидва вікна: крок метрики дрейфу і два сплески запитів. Збережіть його
+як reports\lab4\grafana.png, а скріншот повідомлення з Telegram як reports\lab4\telegram.png.
+
+**********************
+Конец записи протокола Windows PowerShell
+Время окончания: 20261126173944
+**********************

@@ -1,0 +1,55 @@
+{
+    "predict":  {
+                    "request_id":  "4c09af04-fd47-4ea8-bac7-2b18e59dbd19",
+                    "station":  "Dongsi",
+                    "forecast_date":  "2016-12-02",
+                    "pm25_forecast":  187.61,
+                    "exceedance":  true,
+                    "model_name":  "airq-pm25-next-day",
+                    "model_version":  "3",
+                    "data_version":  "7aea6b3c1e14110bb65ad9cdf1e518ba.dir"
+                },
+    "version":  {
+                    "model_name":  "airq-pm25-next-day",
+                    "alias":  "champion",
+                    "model_version":  "3",
+                    "run_id":  "8a7b84afeebb4170a295811efeabd9c3",
+                    "data_version":  "7aea6b3c1e14110bb65ad9cdf1e518ba.dir",
+                    "git_commit":  "b4facc7941e38a3a2a6e7aeffd681373f1dbaa49",
+                    "loaded_at":  "2026-11-26T16:20:16+00:00"
+                },
+    "ask":  {
+                "request_id":  "dd3f82f1-a442-49f0-887f-3177ca75bc57",
+                "answer":  "The WHO 2021 annual guideline level for PM2.5 is no more than 5 Âµg/mÂ³ [2].",
+                "sources":  [
+                                {
+                                    "doc_id":  "who_aqg_2021",
+                                    "pages":  "102-103",
+                                    "score":  0.495
+                                },
+                                {
+                                    "doc_id":  "who_aqg_2021",
+                                    "pages":  "101-101",
+                                    "score":  0.481
+                                },
+                                {
+                                    "doc_id":  "who_aqg_2021",
+                                    "pages":  "109-109",
+                                    "score":  0.476
+                                },
+                                {
+                                    "doc_id":  "who_aqg_2021",
+                                    "pages":  "112-113",
+                                    "score":  0.475
+                                },
+                                {
+                                    "doc_id":  "who_aqg_2021",
+                                    "pages":  "166-168",
+                                    "score":  0.468
+                                }
+                            ],
+                "model":  "Qwen/Qwen2.5-7B-Instruct-AWQ",
+                "top_k":  5,
+                "latency_s":  0.978
+            }
+}

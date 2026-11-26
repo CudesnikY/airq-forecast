@@ -1,0 +1,11 @@
+{
+  "mode": "baseline",
+  "rows": 300,
+  "errors": 0,
+  "seed": 1,
+  "source": "held-out 2016-03-01..2017-02-27 (validation + test)",
+  "started_utc": "2026-11-26T16:27:23+00:00",
+  "finished_utc": "2026-11-26T16:27:29+00:00",
+  "latency_p50_ms": 14.1,
+  "latency_p95_ms": 16.5
+}

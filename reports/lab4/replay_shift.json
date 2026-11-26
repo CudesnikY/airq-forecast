@@ -1,0 +1,15 @@
+{
+  "mode": "shift",
+  "rows": 300,
+  "errors": 0,
+  "seed": 2,
+  "source": "held-out 2016-03-01..2017-02-27 (validation + test)",
+  "started_utc": "2026-11-26T16:30:59+00:00",
+  "finished_utc": "2026-11-26T16:31:06+00:00",
+  "latency_p50_ms": 14.4,
+  "latency_p95_ms": 16.5,
+  "transformation": "pm25_mean, pm25_max, pm25_lag1, pm25_mean_7d x 2.0",
+  "description": "збій калібрування датчиків PM2.5: усі ознаки PM2.5 рядка множаться на factor",
+  "fraction": 0.3,
+  "affected_rows": 104
+}

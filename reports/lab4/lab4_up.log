@@ -1,0 +1,147 @@
+﻿**********************
+Начало записи сценария Windows PowerShell
+Время начала: 20261126171757
+Имя пользователя: DESKTOP-538Q2CV\Andrii
+Запуск от имени пользователя: DESKTOP-538Q2CV\Andrii
+Имя конфигурации: 
+Компьютер: DESKTOP-538Q2CV (Microsoft Windows NT 10.0.26200.0)
+Ведущее приложение: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File scripts\lab4_up.ps1 -SkipBuild
+ИД процесса: 27840
+PSVersion: 5.1.26100.9711
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9711
+BuildVersion: 10.0.26100.9711
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+
+=== Інструменти  [0 с] ===
+
+
+
+
+
+=== Python-середовище (uv.lock)  [1 с] ===
+
+
+=== PostgreSQL і S3 (docker compose)  [1 с] ===
+
+docker :  Container airq-mlflow-1 Stopping 
+C:\КПИ\Семестр 3\ПСМН\Lab 3\airq-forecast\scripts\lab4_up.ps1:42 знак:17
++         Quiet { docker compose stop mlflow airflow }
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Container airq-mlflow-1 Stopping :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ Container airq-mlflow-1 Stopped
+
+=== vLLM (GPU, поза кластером)  [3 с] ===
+
+
+=== Minikube  [3 с] ===
+host.minikube.internal = 192.168.65.254
+
+=== Namespace і Secret з .env  [4 с] ===
+
+
+
+
+
+=== kubectl apply -k .  [5 с] ===
+
+
+
+=== MLflow у кластері  [7 с] ===
+
+MLflow (port-forward) відповідає
+
+=== Модель у реєстрі  [17 с] ===
+
+у champion немає reference для моніторингу (або моделі ще немає): навчаю
+
+
+
+
+=== Індекс RAG  [50 с] ===
+
+
+=== Готовність подів  [50 с] ===
+
+
+
+
+
+
+
+
+=== Smoke-запит  [141 с] ===
+ml-api відповідає
+llm-api відповідає
+{
+    "predict":  {
+                    "request_id":  "4c09af04-fd47-4ea8-bac7-2b18e59dbd19",
+                    "station":  "Dongsi",
+                    "forecast_date":  "2016-12-02",
+                    "pm25_forecast":  187.61,
+                    "exceedance":  true,
+                    "model_name":  "airq-pm25-next-day",
+                    "model_version":  "3",
+                    "data_version":  "7aea6b3c1e14110bb65ad9cdf1e518ba.dir"
+                },
+    "version":  {
+                    "model_name":  "airq-pm25-next-day",
+                    "alias":  "champion",
+                    "model_version":  "3",
+                    "run_id":  "8a7b84afeebb4170a295811efeabd9c3",
+                    "data_version":  "7aea6b3c1e14110bb65ad9cdf1e518ba.dir",
+                    "git_commit":  "b4facc7941e38a3a2a6e7aeffd681373f1dbaa49",
+                    "loaded_at":  "2026-11-26T16:20:16+00:00"
+                },
+    "ask":  {
+                "request_id":  "dd3f82f1-a442-49f0-887f-3177ca75bc57",
+                "answer":  "The WHO 2021 annual guideline level for PM2.5 is no more than 5 Âµg/mÂ³ [2].",
+                "sources":  [
+                                {
+                                    "doc_id":  "who_aqg_2021",
+                                    "pages":  "102-103",
+                                    "score":  0.495
+                                },
+                                {
+                                    "doc_id":  "who_aqg_2021",
+                                    "pages":  "101-101",
+                                    "score":  0.481
+                                },
+                                {
+                                    "doc_id":  "who_aqg_2021",
+                                    "pages":  "109-109",
+                                    "score":  0.476
+                                },
+                                {
+                                    "doc_id":  "who_aqg_2021",
+                                    "pages":  "112-113",
+                                    "score":  0.475
+                                },
+                                {
+                                    "doc_id":  "who_aqg_2021",
+                                    "pages":  "166-168",
+                                    "score":  0.468
+                                }
+                            ],
+                "model":  "Qwen/Qwen2.5-7B-Instruct-AWQ",
+                "top_k":  5,
+                "latency_s":  0.978
+            }
+}
+прогноз: Dongsi на 2016-12-02 = 187.61 мкг/м³, модель v3
+
+=== kubectl get pods,svc  [143 с] ===
+
+
+
+Готово за 2 хв 23 с (збірка образів: False, LLM: True)
+Інтерфейси: powershell -ExecutionPolicy Bypass -File scripts\lab4_ports.ps1
+**********************
+Конец записи протокола Windows PowerShell
+Время окончания: 20261126172020
+**********************

@@ -256,7 +256,9 @@ pwsh scripts/lab4_up.ps1 -NoLLM                                      # без GP
 
 Скрипт ([scripts/lab4_up.ps1](scripts/lab4_up.ps1)) з чистого клону: створює `.env` з `.env.example`, ставить середовище з `uv.lock`, піднімає PostgreSQL і S3 (і vLLM), запускає Minikube, збирає чотири образи з репозиторію, створює Secret з `.env`, виконує `kubectl apply -k .`, перевіряє, що в реєстрі є `champion` з еталонною вибіркою (якщо ні, тягне дані через DVC і навчає модель), чекає готовності всіх подів і робить smoke-запит до `/predict` (і `/ask`). Лог з часом кожного кроку: `reports/lab4/lab4_up.log`.
 
-⟪UP_DURATION⟫
+Скільки триває. Повторний запуск, коли образи вже в Minikube, а модель у реєстрі (`-SkipBuild`), на моєму комп'ютері (Windows 11, Docker Desktop, RTX 5070 Ti) виміряно: **2 хв 23 с** ([reports/lab4/lab4_up.log](reports/lab4/lab4_up.log)). Найдовші кроки: навчання моделі з еталонною вибіркою (33 с) і очікування готовності подів (91 с). Перший запуск з чистого клону додає збирання чотирьох образів і їх копіювання у вузол Minikube (найдовше `llm-api` з PyTorch, понад 1 ГБ) і, якщо ваги vLLM ще не завантажені, саме завантаження (~5,5 ГБ). Цей час залежить від мережі; окремим заміром на чистій машині я його не фіксував.
+
+Що довелося виправити на першому справжньому прогоні: образи, зібрані через `minikube docker-env`, лишались у Docker Desktop (buildx) і поди падали з `ErrImageNeverPull`, тому скрипт тепер робить `docker build` і `minikube image load`; MLflow 3 з кількома воркерами вилітав за ліміт пам'яті (`OOMKilled`), тому `--workers=1`, ліміт 2 ГіБ і `startupProbe`. Два невдалі запуски `drift-monitor` у списку Job нижче припадають саме на ці перші хвилини.
 
 ### Образи
 
@@ -282,14 +284,49 @@ minikube -p airq image load airq/ml-api:lab4     # і так для кожног
 ### Стан кластера
 
 ```
-⟪KUBECTL_GET⟫
+kubectl -n airq get pods,svc   # після lab4_demo.ps1, 26.11.2026
+
+NAME                                READY   STATUS      RESTARTS   AGE
+pod/alert-hook-6dbbbbf78f-jljrk     1/1     Running     0          19m
+pod/alertmanager-77fd5fd7f4-5w5xl   1/1     Running     0          26m
+pod/drift-monitor-29928500-cpflj    0/1     Completed   0          15m
+pod/drift-monitor-29928505-dqw75    0/1     Completed   0          10m
+pod/drift-monitor-29928510-crkwz    0/1     Completed   0          5m58s
+pod/drift-monitor-29928515-7hw7k    0/1     Completed   0          58s
+pod/grafana-9694fb9df-6bpb6         1/1     Running     0          26m
+pod/llm-api-65849f88f5-422fv        1/1     Running     0          19m
+pod/ml-api-776bb99cf7-9sb8w         1/1     Running     0          8m52s
+pod/mlflow-65596575cb-mb6zv         1/1     Running     0          17m
+pod/prometheus-6859c7489b-47grx     1/1     Running     0          26m
+pod/pushgateway-5696c77956-n5f77    1/1     Running     0          26m
+pod/retrain-da10653285-vj8pq        0/1     Completed   0          18s
+
+NAME                   TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)
+service/alert-hook     ClusterIP   10.102.118.250   <none>        8080/TCP
+service/alertmanager   ClusterIP   10.100.150.205   <none>        9093/TCP
+service/grafana        ClusterIP   10.107.194.3     <none>        3000/TCP
+service/llm-api        ClusterIP   10.97.17.219     <none>        8080/TCP
+service/ml-api         ClusterIP   10.96.184.151    <none>        8080/TCP
+service/mlflow         ClusterIP   10.104.221.136   <none>        5000/TCP
+service/postgres       ClusterIP   10.96.114.53     <none>        5432/TCP
+service/prometheus     ClusterIP   10.106.13.46     <none>        9090/TCP
+service/pushgateway    ClusterIP   10.108.20.40     <none>        9091/TCP
+service/s3             ClusterIP   10.100.73.220    <none>        9000/TCP
+service/vllm           ClusterIP   10.98.30.19      <none>        8000/TCP
 ```
 
 ### Модель з реєстру за аліасом, просування без перезбирання
 
 `ml-api` під час старту бере `models:/airq-pm25-next-day@champion` з MLflow у кластері (`http://mlflow:5000`, кластерний DNS); шляху до моделі в образі немає. Перевірка ([scripts/lab4_demo.ps1](scripts/lab4_demo.ps1) `-Part promote`): навчити нову версію з аліасом `challenger`, перенести на неї `champion` (`python -m airq.registry promote`), `kubectl rollout restart deploy/ml-api`, і `/version` показує нову версію при тому самому ідентифікаторі образу.
 
-⟪PROMOTION⟫
+Результат ([reports/lab4/promotion.json](reports/lab4/promotion.json)):
+
+| | Версія `champion` у `/version` | run id | Образ пода `ml-api` |
+|---|---|---|---|
+| До | v3 | `8a7b84afeebb4170a295811efeabd9c3` | `sha256:3af5f6db3b54…d679a398` |
+| Після `promote` і `rollout restart` | **v4** | `6d1a51898c18443cbbee73f48bbb4311` | `sha256:3af5f6db3b54…d679a398` (той самий) |
+
+Під після перезапуску сам знайшов, що `champion` тепер вказує на v4, і завантажив її з MLflow (`loaded_at` 16:27:12 UTC). У версії v4 записано тег `promoted_to_champion` з іменем і часом і `previous_champion = 3` для відкату.
 
 ### Моніторинг за розкладом
 
@@ -303,13 +340,39 @@ CronJob `drift-monitor` кожні 5 хвилин бере з журналу з�
 
 ![поріг](reports/lab4/threshold.png)
 
-⟪DRIFT_RESULTS⟫
+Результат на кластері 26.11.2026 (логи задачі: [вікно 1](reports/lab4/drift_window1.log), [вікно 2](reports/lab4/drift_window2.log)):
+
+| Вікно (UTC) | Запитів / з фактом | W1/σ `pm25_mean` (поріг 0,15) | Частка колонок з дрейфом (KS) | MAE моделі | MAE baseline | Сповіщення |
+|---|---|---|---|---|---|---|
+| 1: 16:25–16:30, без змін | 301 / 300 | 0,059 | 0,33 | 34,5 | 46,0 | немає |
+| 2: 16:30–16:35, ×2 у 104 з 300 рядків | 300 / 300 | **0,250** | 0,53 | 36,7 | 54,1 | `AirqInputDrift` о 16:35:25 |
+
+Від кінця вікна (16:35:02) до повідомлення в Telegram минуло 23 с: задача відпрацювала за 9 с і відправила числа в Pushgateway, далі scrape Prometheus, оцінка правила і `group_wait` Alertmanager. Затримка `/predict` під час програвання: p50 14 мс, p95 16,5 мс.
+
+Дашборд Grafana після двох вікон: крок дрейфу `pm25_mean` вище порогу, два сплески запитів, частка колонок з дрейфом, MAE, перехід версії моделі v3 → v4.
+
+![Grafana](docs/img/lab4_grafana.png)
+
+Сповіщення, як воно прийшло в Telegram:
+
+![Telegram](docs/img/lab4_telegram.png)
 
 ### Stretch: перенавчання за сповіщенням
 
 Alertmanager шле `AirqInputDrift` не лише в Telegram, а й webhook-ом в `alert-hook` ([src/airq/monitoring/alert_hook.py](src/airq/monitoring/alert_hook.py)). Той створює Kubernetes Job `retrain-…` ([src/airq/monitoring/retrain.py](src/airq/monitoring/retrain.py)): train поточного `champion` плюс запити вікна, що спрацювало, з фактом; кандидат порівнюється з `champion` на відкладеному test (без рядків, що потрапили у вікно) і реєструється з аліасом `challenger` і тегами `trigger=alert`, `promotion_rule=pass|fail`. `champion` не змінюється: просування затверджує людина (design.md §5.5). Повтор того самого сповіщення не створює другого Job: ім'я Job виводиться з відбитка сповіщення і часу його початку.
 
-⟪STRETCH⟫
+Спрацювання ([reports/lab4/alert_hook.log](reports/lab4/alert_hook.log), [reports/lab4/retrain.log](reports/lab4/retrain.log), [reports/lab4/retrain_job.yaml](reports/lab4/retrain_job.yaml)):
+
+```
+16:35:25  Prometheus: AirqInputDrift firing (pm25_mean 0.250 > 0.15)
+16:35:40  alert-hook: сповіщення AirqInputDrift (2026-11-26T16:35:25.715Z): Job retrain-da10653285 -> created
+16:35:46  retrain: champion v4; вікно #4 (16:30:02 .. 16:35:02): 300 рядків з фактом
+16:35:46  retrain: test для порівняння: 2020 рядків (137 перетинались з вікном)
+16:35:47  retrain: test MAE: champion 42.051, кандидат 40.764; правило 5.4 виконано
+16:35:50  retrain: зареєстровано v5 з аліасом challenger; champion лишається v4
+```
+
+Job запущений сповіщенням, а не вручну: його створив `alert-hook` (мітка `trigger=alert`, анотації з відбитком і часом сповіщення). Кандидат формально проходить правило 5.4, але я б його не просував: у вікні третина рядків з навмисно зіпсованими PM2.5, а виграш на test (−3 %) походить радше з того, що в навчання потрапив свіжий рік. Саме тому рішення лишається за людиною.
 
 ## Таблиця зрілості (maturity scorecard)
 

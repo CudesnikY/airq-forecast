@@ -1,0 +1,33 @@
+{
+    "before":  {
+                   "model_name":  "airq-pm25-next-day",
+                   "alias":  "champion",
+                   "model_version":  "3",
+                   "run_id":  "8a7b84afeebb4170a295811efeabd9c3",
+                   "data_version":  "7aea6b3c1e14110bb65ad9cdf1e518ba.dir",
+                   "git_commit":  "b4facc7941e38a3a2a6e7aeffd681373f1dbaa49",
+                   "loaded_at":  "2026-11-26T16:20:16+00:00"
+               },
+    "after":  {
+                  "model_name":  "airq-pm25-next-day",
+                  "alias":  "champion",
+                  "model_version":  "4",
+                  "run_id":  "6d1a51898c18443cbbee73f48bbb4311",
+                  "data_version":  "7aea6b3c1e14110bb65ad9cdf1e518ba.dir",
+                  "git_commit":  "1e894ddc80a99233745b81e2e21aa006f847db26",
+                  "loaded_at":  "2026-11-26T16:27:12+00:00"
+              },
+    "predict_after":  {
+                          "request_id":  "379153da-35a4-4f18-98e4-0547cb742328",
+                          "station":  "Dongsi",
+                          "forecast_date":  "2016-12-02",
+                          "pm25_forecast":  187.61,
+                          "exceedance":  true,
+                          "model_name":  "airq-pm25-next-day",
+                          "model_version":  "4",
+                          "data_version":  "7aea6b3c1e14110bb65ad9cdf1e518ba.dir"
+                      },
+    "image_before":  "sha256:3af5f6db3b548bdfd8fc25d68893505d30be9e86d2972abb07cb4ef8d679a398",
+    "image_after":  "sha256:3af5f6db3b548bdfd8fc25d68893505d30be9e86d2972abb07cb4ef8d679a398",
+    "same_image":  true
+}

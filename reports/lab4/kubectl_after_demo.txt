@@ -1,0 +1,39 @@
+NAME                                READY   STATUS      RESTARTS   AGE     IP            NODE   NOMINATED NODE   READINESS GATES
+pod/alert-hook-6dbbbbf78f-jljrk     1/1     Running     0          19m     10.244.0.17   airq   <none>           <none>
+pod/alertmanager-77fd5fd7f4-5w5xl   1/1     Running     0          26m     10.244.0.4    airq   <none>           <none>
+pod/drift-monitor-29928500-cpflj    0/1     Completed   0          15m     10.244.0.22   airq   <none>           <none>
+pod/drift-monitor-29928505-dqw75    0/1     Completed   0          10m     10.244.0.23   airq   <none>           <none>
+pod/drift-monitor-29928510-crkwz    0/1     Completed   0          5m58s   10.244.0.25   airq   <none>           <none>
+pod/drift-monitor-29928515-7hw7k    0/1     Completed   0          58s     10.244.0.26   airq   <none>           <none>
+pod/grafana-9694fb9df-6bpb6         1/1     Running     0          26m     10.244.0.5    airq   <none>           <none>
+pod/llm-api-65849f88f5-422fv        1/1     Running     0          19m     10.244.0.20   airq   <none>           <none>
+pod/ml-api-776bb99cf7-9sb8w         1/1     Running     0          8m52s   10.244.0.24   airq   <none>           <none>
+pod/mlflow-65596575cb-mb6zv         1/1     Running     0          17m     10.244.0.21   airq   <none>           <none>
+pod/prometheus-6859c7489b-47grx     1/1     Running     0          26m     10.244.0.9    airq   <none>           <none>
+pod/pushgateway-5696c77956-n5f77    1/1     Running     0          26m     10.244.0.10   airq   <none>           <none>
+pod/retrain-da10653285-vj8pq        0/1     Completed   0          18s     10.244.0.27   airq   <none>           <none>
+
+NAME                   TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)    AGE   SELECTOR
+service/alert-hook     ClusterIP   10.102.118.250   <none>        8080/TCP   26m   app=alert-hook
+service/alertmanager   ClusterIP   10.100.150.205   <none>        9093/TCP   26m   app=alertmanager
+service/grafana        ClusterIP   10.107.194.3     <none>        3000/TCP   26m   app=grafana
+service/llm-api        ClusterIP   10.97.17.219     <none>        8080/TCP   26m   app=llm-api
+service/ml-api         ClusterIP   10.96.184.151    <none>        8080/TCP   26m   app=ml-api
+service/mlflow         ClusterIP   10.104.221.136   <none>        5000/TCP   26m   app=mlflow
+service/postgres       ClusterIP   10.96.114.53     <none>        5432/TCP   26m   <none>
+service/prometheus     ClusterIP   10.106.13.46     <none>        9090/TCP   26m   app=prometheus
+service/pushgateway    ClusterIP   10.108.20.40     <none>        9091/TCP   26m   app=pushgateway
+service/s3             ClusterIP   10.100.73.220    <none>        9000/TCP   26m   <none>
+service/vllm           ClusterIP   10.98.30.19      <none>        8000/TCP   26m   <none>
+
+NAME                          SCHEDULE      TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE   CONTAINERS   IMAGES              SELECTOR
+cronjob.batch/drift-monitor   */5 * * * *   Etc/UTC    False     0        58s             26m   drift        airq/monitor:lab4   <none>
+
+NAME                               STATUS     COMPLETIONS   DURATION   AGE     CONTAINERS   IMAGES              SELECTOR
+job.batch/drift-monitor-29928490   Failed     0/1           25m        25m     drift        airq/monitor:lab4   batch.kubernetes.io/controller-uid=9853b216-67f0-4447-a140-6d497cfb0503
+job.batch/drift-monitor-29928495   Failed     0/1           20m        20m     drift        airq/monitor:lab4   batch.kubernetes.io/controller-uid=5785ea10-04b9-445c-a8ce-97894a901f9c
+job.batch/drift-monitor-29928500   Complete   1/1           7s         15m     drift        airq/monitor:lab4   batch.kubernetes.io/controller-uid=21d6ac97-95fe-430f-af67-4fd329ccd637
+job.batch/drift-monitor-29928505   Complete   1/1           6s         10m     drift        airq/monitor:lab4   batch.kubernetes.io/controller-uid=5b635171-005d-43e7-8780-2a3768571733
+job.batch/drift-monitor-29928510   Complete   1/1           14s        5m58s   drift        airq/monitor:lab4   batch.kubernetes.io/controller-uid=9e3744c1-2141-4da1-a385-e005183ad770
+job.batch/drift-monitor-29928515   Complete   1/1           14s        58s     drift        airq/monitor:lab4   batch.kubernetes.io/controller-uid=2962867e-fb2e-4f76-8583-142a7a811a77
+job.batch/retrain-da10653285       Complete   1/1           13s        18s     retrain      airq/monitor:lab4   batch.kubernetes.io/controller-uid=288ea87c-70f4-4481-9d3a-4982e77a08b7
