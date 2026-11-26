@@ -42,7 +42,7 @@ def main() -> None:
     mv = client.get_model_version_by_alias(a.model, a.alias)
     want_data, want_commit = mv.tags["data_version"], mv.tags["git_commit"]
     original = client.get_run(mv.run_id).data.metrics["test_mae"]
-    print(f"{a.model}@{a.alias} = v{mv.version}, run {mv.run_id}")
+    print(f"{a.model}@{a.alias} = v{mv.version}, запуск {mv.run_id}")
     print(
         f"  data_version {want_data}\n  git_commit   {want_commit}\n  test_mae     {original:.4f}"
     )
@@ -77,12 +77,10 @@ def main() -> None:
 
     diff = abs(res["test_mae"] - original)
     ok = diff <= a.tolerance
-    print(
-        f"\noriginal test_mae {original:.4f}, reproduced {res['test_mae']:.4f}, |diff| {diff:.6f}"
-    )
-    print(
-        f"reproduction run {res['model_run']}: {'OK' if ok else 'FAILED'}, tolerance {a.tolerance}"
-    )
+    new = res["test_mae"]
+    print(f"\nпочатковий test_mae {original:.4f}, відтворений {new:.4f}, |різниця| {diff:.6f}")
+    verdict = "OK" if ok else "НЕ ПРОЙДЕНО"
+    print(f"запуск відтворення {res['model_run']}: {verdict}, допуск {a.tolerance}")
     sys.exit(0 if ok else 1)
 
 
