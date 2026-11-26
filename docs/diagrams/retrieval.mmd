@@ -1,0 +1,36 @@
+flowchart TB
+  subgraph ING["Індексація (make ingest, src/airq/rag/ingest.py)"]
+    direction LR
+    PDF["corpus/raw: 3 PDF<br/>DVC 09145497…dir, sha256 у manifest.yaml"]
+    TXT["pypdf: текст по сторінках"]
+    CH["Нарізка: 1000 символів,<br/>перекриття 150 → 1062 фрагменти"]
+    EMB["sentence-transformers<br/>all-MiniLM-L6-v2 (CPU, 384)"]
+    IDX[("pgvector: rag.chunks<br/>+ index_version")]
+    PDF --> TXT --> CH --> EMB --> IDX
+  end
+  CFG{{"configs/rag.yaml<br/>одне джерело параметрів<br/>для індексації й запиту"}}
+  subgraph QRY["Запит (src/airq/rag/pipeline.py)"]
+    direction LR
+    Q["Питання аналітика"]
+    QE["Та сама модель ембедингів"]
+    TOPK["top-k за косинусною<br/>близькістю (k = 5)"]
+    PR["prompts/answer_rag.md<br/>(sha256 у MLflow)"]
+    LLM["vLLM: Qwen2.5-7B-Instruct-AWQ<br/>RTX 5070 Ti, OpenAI API :8000"]
+    A["Відповідь з посиланнями [n]"]
+    Q --> QE --> TOPK --> PR --> LLM --> A
+  end
+  subgraph EV["Оцінка (src/airq/rag/evaluate.py)"]
+    direction LR
+    QS["data/eval/questions.yaml<br/>30 питань, сторінки, еталони"]
+    RM["hit rate, MRR"]
+    J["Суддя: prompts/judge.md<br/>+ частка ключових фактів"]
+    ML[("MLflow: експеримент airq-rag")]
+    QS --> RM --> ML
+    QS --> J --> ML
+  end
+  CFG -.-> CH
+  CFG -.-> EMB
+  CFG -.-> TOPK
+  IDX --> TOPK
+  A --> J
+  TOPK --> RM

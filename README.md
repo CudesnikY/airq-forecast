@@ -30,9 +30,9 @@ uv run pre-commit install   # за бажанням: лінтер на коже�
 Усе нижче запускається з кореня репозиторію на чистому клоні. Секрети лежать у `.env` (не потрапляє в git), Makefile його підвантажує.
 
 ```sh
-cp .env.example .env        # облікові дані локальних MinIO / PostgreSQL
+cp .env.example .env        # облікові дані локальних S3 / PostgreSQL
 make setup
-make up                     # PostgreSQL :5432, MinIO :9000 (консоль :9001), MLflow :5000, Airflow :8080
+make up                     # PostgreSQL :5432, S3 (SeaweedFS) :9000, MLflow :5000, Airflow :8080
 ```
 
 Порти 5432, 5000, 8080, 9000 і 9001 мають бути вільні. Інтерфейс Airflow відкривається без логіна (`SIMPLE_AUTH_MANAGER_ALL_ADMINS`, лише для локального запуску).
@@ -40,18 +40,18 @@ make up                     # PostgreSQL :5432, MinIO :9000 (консоль :900
 ### 2. Версіонування сирих даних
 
 - Інструмент: DVC 3.67, каталог `data/raw` (12 CSV, 32,1 МБ, 420 768 рядків). Вибірку не робив, бо даних менше за 200 МБ.
-- Тип remote: S3-сумісне об'єктне сховище MinIO, `s3://airq-dvc/store`, endpoint `http://localhost:9000` (конфігурація в [.dvc/config](.dvc/config), вона в git). Ключі беруться з `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` у `.env`, у репозиторії їх немає.
+- Тип remote: S3-сумісне об'єктне сховище (з ЛР3 це SeaweedFS замість MinIO, див. design.md §6.2), `s3://airq-dvc/store`, endpoint `http://localhost:9000` (конфігурація в [.dvc/config](.dvc/config), вона в git). Ключі беруться з `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` у `.env`, у репозиторії їх немає.
 - Поточна версія даних: `7aea6b3c1e14110bb65ad9cdf1e518ba.dir` ([data/raw.dvc](data/raw.dvc)).
 
 Як отримати дані на чистому клоні:
 
 ```sh
-make data-seed   # ТІЛЬКИ перший раз, на вашому свіжому порожньому MinIO: качає файли з публічного дзеркала,
+make data-seed   # ТІЛЬКИ перший раз, на вашому свіжому порожньому S3: качає файли з публічного дзеркала,
                  # звіряє кожен з data/raw.md5 і робить push у remote
 make data        # = uv run dvc pull data/raw   ← команда отримання даних
 ```
 
-`make data-seed` потрібен тому, що remote це локальний MinIO: після `make up` у вас він порожній. Якщо хоч один файл відрізняється від записаної версії, push не відбудеться, тож потім `dvc pull` дає саме ту версію, що в `data/raw.dvc`.
+`make data-seed` потрібен тому, що remote це локальне S3-сховище: після `make up` у вас він порожній. Якщо хоч один файл відрізняється від записаної версії, push не відбудеться, тож потім `dvc pull` дає саме ту версію, що в `data/raw.dvc`.
 
 Контрольні суми того, що прийшло:
 
@@ -144,7 +144,7 @@ OK: повернуто рядок за 2016-03-04 (попередній), а н�
 
 ### 6. Трекінг експериментів, реєстр, відтворення
 
-Сервер MLflow 3.18 (`make up`, http://localhost:5000): backend store PostgreSQL (база `mlflow`), сховище артефактів MinIO (`s3://mlflow/artifacts`, через проксі сервера).
+Сервер MLflow 3.18 (`make up`, http://localhost:5000): backend store PostgreSQL (база `mlflow`), сховище артефактів S3 (`s3://mlflow/artifacts`, через проксі сервера).
 
 ```sh
 make train       # запуск baseline і запуск моделі в MLflow, реєстрація моделі
@@ -165,6 +165,75 @@ airq-pm25-next-day@champion = v1, запуск 5d3f334de7fa48ab855e5fff21dab518
 
 На вашій машині сервер MLflow спочатку порожній, тому спершу `make train` (він зареєструє версію 1 з вашого клону), а потім `make reproduce`.
 
+## ЛР3: LLM-компонент (RAG над нормативами)
+
+Задача LLM: відповідати черговому аналітику на питання по нормативах якості повітря (яка норма для добового PM2.5, з якого рівня тривога, хто входить у чутливі групи) з посиланнями на фрагменти документів. Детально: [design.md §5.1, §5.2](docs/design.md#51-постановка-задачі).
+
+### Як запустити
+
+Потрібна відеокарта NVIDIA з 16 ГБ (у мене RTX 5070 Ti) і Docker з підтримкою GPU. Усе разом на Windows: `powershell -ExecutionPolicy Bypass -File scripts\lab3_run.ps1`. Покроково:
+
+```sh
+make setup-rag                 # залежності RAG: pypdf, openai, sentence-transformers
+make up && make rag-db         # стек + розширення pgvector
+make corpus-seed SRC=~/Downloads   # тільки для порожнього S3: PDF з теки або з сайтів, звірка sha256
+make corpus                    # = dvc pull corpus/raw
+make llm-up                    # vLLM: Qwen2.5-7B-Instruct-AWQ, OpenAI-сумісний API на :8000
+make ingest                    # корпус -> фрагменти -> ембединги -> pgvector
+make rag-ablation              # top_k = 0, 1, 3, 5: пошук + відповіді + reports/lab3/ablation.md
+```
+
+### Корпус
+
+Три публічні документи англійською, 402 сторінки ([corpus/manifest.yaml](corpus/manifest.yaml): джерела, ліцензії, sha256):
+
+| id | Документ | Сторінок |
+|---|---|---|
+| `who_aqg_2021` | WHO global air quality guidelines (2021) | 300 |
+| `eu_directive_2024_2881` | Директива (ЄС) 2024/2881 про якість атмосферного повітря | 70 |
+| `epa_aqi_tad_2026` | US EPA, Technical Assistance Document for the Reporting of Daily Air Quality – the AQI (травень 2026) | 32 |
+
+PDF лежать у `corpus/raw` під DVC (`corpus/raw.dvc`, версія `09145497f6cc9cba7c3d168a20c4f083.dir`) у тому ж S3-remote, що й дані ЛР2.
+
+`make ingest` друкує кількість документів. Результат:
+
+```
+документів: 3
+фрагментів: 1062 {'who_aqg_2021': 756, 'eu_directive_2024_2881': 252, 'epa_aqi_tad_2026': 54}
+```
+
+### Конвеєр
+
+- Параметри задані один раз у [configs/rag.yaml](configs/rag.yaml): розмір фрагмента 1000 символів з перекриттям 150, модель ембедингів `sentence-transformers/all-MiniLM-L6-v2` (CPU, 384 виміри), top-k = 5. Цей файл читають і індексація, і запит, і оцінка.
+- Індекс: таблиця `rag.chunks` у PostgreSQL з pgvector, у кожному рядку `index_version` (хеш корпусу, нарізки і моделі). Якщо параметри в конфігу змінились, а індекс ні, запит зупиняється з повідомленням «виконайте make ingest».
+- Промпти лежать файлами: [prompts/answer_rag.md](prompts/answer_rag.md) (з фрагментами), [prompts/answer_closed_book.md](prompts/answer_closed_book.md) (LLM без пошуку), [prompts/judge.md](prompts/judge.md) (суддя). У кожен запуск MLflow пишуться шлях і sha256 промпту, а сам файл зберігається як артефакт; змінений промпт дає новий хеш і новий запуск.
+- LLM: vLLM 0.34 у docker compose (профіль `llm`), Qwen2.5-7B-Instruct-AWQ (7B, 4-бітна AWQ), temperature 0, max_tokens 300. Код звертається до нього через OpenAI-сумісний API, як до звичайного API.
+
+### Оцінка
+
+Набір [data/eval/questions.yaml](data/eval/questions.yaml): 30 питань (15 до WHO, 9 до директиви ЄС, 6 до EPA), для кожного документ і сторінки з відповіддю, еталонна відповідь і ключові факти. Питання сформульовано за властивостями, без назв документів і речовин там, де це можливо (наприклад, «the odourless gas from incomplete combustion» замість «carbon monoxide»), щоб пошук не знаходив відповідь простим збігом рядків. Чернетку питань склав Claude за текстом документів; я їх прочитав і перевірив сторінки та відповіді.
+
+- Пошук: hit rate@k і MRR@k рахує [src/airq/rag/metrics.py](src/airq/rag/metrics.py); фрагмент релевантний, якщо він з потрібного документа і перетинає потрібні сторінки.
+- Відповіді: LLM-суддя з версіонованим промптом ставить 0, 1 або 2 бали, метрика = середнє / 2. Додатково детермінована частка ключових фактів у відповіді.
+- Усе логується в MLflow, експеримент `airq-rag`: модель, temperature, max_tokens, top-k, хеші промптів, `index_version`, версія корпусу, git commit, метрики, токени, затримки; відповіді зберігаються як артефакт `answers.jsonl` (копії в [reports/lab3](reports/lab3)).
+
+### Результати: змінюємо top-k
+
+k = 0 це та сама LLM без пошуку, тобто LLM-baseline.
+
+| top-k | Hit rate@k | MRR@k | Оцінка відповідей (суддя) | Частка ключових фактів | p50, с | p95, с | Вхідних токенів / запит | Вихідних токенів / запит |
+|---|---|---|---|---|---|---|---|---|
+| 0 (без пошуку) | — | — | 0,250 | 0,200 | 0,31 | 0,66 | 132 | 36 |
+| 1 | 0,233 | 0,233 | 0,217 | 0,194 | 0,12 | 0,61 | 428 | 23 |
+| 3 | 0,400 | 0,311 | 0,383 | 0,389 | 0,27 | 0,75 | 983 | 29 |
+| **5** | **0,533** | **0,343** | **0,400** | **0,417** | 0,32 | 0,67 | 1 493 | 31 |
+
+З пошуком (k = 5) відповіді помітно кращі, ніж без нього (0,40 проти 0,25), але абсолютний рівень низький, бо пошук знаходить потрібний фрагмент лише для 16 з 30 питань. Розбір промахів і наступні кроки: [design.md §7.2](docs/design.md#72-результати-експериментів).
+
+### Вартість і затримка
+
+Кожен запуск з відповідями логує токени (як їх рахує сервер), час GPU і p50 / p95 затримки по 30 викликах; перший виклик у прогоні без пошуку був першим після старту сервера, тобто холодним (0,31 с). Інференс локальний, тож `cost_usd = 0`; ресурс: RTX 5070 Ti 16 ГБ, vLLM зайняв 15 357 МіБ ([reports/lab3/gpu.txt](reports/lab3/gpu.txt)), 0,34 с GPU на відповідь при k = 5. Ті самі токени через API gpt-4.1-mini коштували б близько $0,0008 за запит з оцінкою. Чому обрано локальний інференс: [design.md §6.3, §6.7, §7.1](docs/design.md#63-продуктивність).
+
 ## Таблиця зрілості (maturity scorecard)
 
 | ЛР | Що | Стан | Підтвердження |
@@ -172,7 +241,7 @@ airq-pm25-next-day@champion = v1, запуск 5d3f334de7fa48ab855e5fff21dab518
 | 1 | Задача, метрики трьох рівнів (бізнес / модель / система) і вимоги | є | [design.md §1–4](docs/design.md#1-огляд) |
 | 1 | Вибір даних обґрунтовано за списком (батчі, поділ за часом, затримка міток, корпус для LLM) | є | [design.md §5.2](docs/design.md#52-дані) |
 | 1 | Діаграми контексту, потоку даних на семи шарах і розгортання, узгоджені з §6.2 | є | [design.md §6.1](docs/design.md#61-загальна-архітектура), [docs/diagrams](docs/diagrams) |
-| 1 | Локальний стек зіставлено з хмарними сервісами, є оцінка вартості | є | [design.md §6.2, §6.6](docs/design.md#62-інфраструктура) |
+| 1 | Локальний стек зіставлено з хмарними сервісами, є оцінка вартості | є | [design.md §6.2, §6.7](docs/design.md#62-інфраструктура) |
 | 1 | Зафіксоване середовище (pyproject + uv.lock) | є | [pyproject.toml](pyproject.toml), [uv.lock](uv.lock) |
 | 1 | Лінтер у Makefile, pre-commit і CI на кожен push | є | [Makefile](Makefile), [.pre-commit-config.yaml](.pre-commit-config.yaml), [lint workflow](.github/workflows/lint.yml) |
 | 2 | Проєктний документ оновлено: фактичні джерела, розмір батча, затримка міток, версія даних, реальні назви компонентів | є | [design.md §5.2–5.4, §6.1, §7.2](docs/design.md#52-дані), [діаграма потоку даних](docs/diagrams/dataflow.png) |
@@ -186,6 +255,15 @@ airq-pm25-next-day@champion = v1, запуск 5d3f334de7fa48ab855e5fff21dab518
 | 2 | Сервер трекінгу з базою даних і об'єктним сховищем артефактів | є | [docker-compose.yml](docker-compose.yml), [запуски](docs/img/mlflow_runs.png) |
 | 2 | Модель зареєстрована з тегами версії даних і git commit та аліасом | є | [версія моделі](docs/img/mlflow_model_version.png) |
 | 2 | Навчання відтворюється з ідентифікаторів у межах заданого допуску | є | [src/airq/reproduce.py](src/airq/reproduce.py), [README §6](#6-трекінг-експериментів-реєстр-відтворення) |
+| 3 | Проєктний документ: задача LLM, фактичний корпус, діаграма пошуку, виміряна вартість, вибір локального інференсу | є | [design.md §5.1, §5.2, §6.1, §6.3, §6.7, §7.1](docs/design.md#51-постановка-задачі), [діаграма](docs/diagrams/retrieval.png) |
+| 3 | Корпус названо і версіоновано (що, скільки документів, звідки, публічний) | є | [corpus/manifest.yaml](corpus/manifest.yaml), [corpus/raw.dvc](corpus/raw.dvc) |
+| 3 | LLM-baseline (без пошуку) як запуск у трекінгу з моделлю, параметрами, метрикою і хешем промпту | є | [src/airq/rag/evaluate.py](src/airq/rag/evaluate.py), запуск `llm-closed-book` в `airq-rag` |
+| 3 | Промпти у файлах репозиторію, хеш у кожному запуску | є | [prompts/](prompts) |
+| 3 | Відтворювана індексація: один конфіг для індексу й запиту, команда друкує кількість документів | є | [configs/rag.yaml](configs/rag.yaml), [src/airq/rag/ingest.py](src/airq/rag/ingest.py) |
+| 3 | Векторний індекс у pgvector, локальні ембединги | є | [src/airq/rag/index.py](src/airq/rag/index.py), [docker-compose.yml](docker-compose.yml) |
+| 3 | Набір для оцінки з релевантними сторінками й еталонами, перефразовані питання | є | [data/eval/questions.yaml](data/eval/questions.yaml) |
+| 3 | Hit rate і MRR, метрика відповідей, таблиця за top-k | є | [README ЛР3](#результати-змінюємо-top-k), [reports/lab3/ablation.md](reports/lab3/ablation.md) |
+| 3 | Токени, вартість, p50 / p95 затримки для кожного запуску, обґрунтування локального інференсу | є | [README ЛР3](#вартість-і-затримка), [design.md §6.7](docs/design.md#67-вартість) |
 
 Рядки складено за вимогами лабораторних. Appendix 3 (офіційного шаблону таблиці) в моїх матеріалах не було, тому формулювання варто звірити з ним.
 

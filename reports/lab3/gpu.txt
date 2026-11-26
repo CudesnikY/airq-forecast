@@ -1,0 +1,2 @@
+name, memory.used [MiB], memory.total [MiB], power.draw [W]
+NVIDIA GeForce RTX 5070 Ti, 15357 MiB, 16303 MiB, 61.85 W

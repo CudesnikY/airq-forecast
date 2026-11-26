@@ -1,6 +1,6 @@
 flowchart TB
   subgraph L1["1. Завантаження даних"]
-    RAW["data/raw: 12 CSV станцій<br/>remote DVC s3://airq-dvc/store (MinIO)"]
+    RAW["data/raw: 12 CSV станцій<br/>remote DVC s3://airq-dvc/store (SeaweedFS)"]
     DVC{{"ВЕРСІЯ ДАНИХ<br/>data/raw.dvc = 7aea6b3c…dir"}}
     EXT["airq_daily_etl.extract<br/>(одна доба за запуск, за logical date)"]
   end

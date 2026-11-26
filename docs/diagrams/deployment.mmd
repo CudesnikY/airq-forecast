@@ -5,10 +5,11 @@ flowchart TB
     MLS["Сервер MLflow + реєстр моделей<br/><i>хмара: SageMaker AI managed MLflow</i>"]
     FE["Feast: offline PostgreSQL, online SQLite<br/><i>хмара: Feast з RDS + ElastiCache</i>"]
     APIS["Сервіс FastAPI (ЛР4)<br/><i>хмара: AWS App Runner</i>"]
-    LLM["LLM-асистент: векторне сховище + API LLM (ЛР3)<br/><i>хмара: Amazon Bedrock knowledge base</i>"]
+    LLM["vLLM: Qwen2.5-7B-Instruct-AWQ на GPU (ЛР3)<br/><i>хмара: SageMaker AI endpoint або Bedrock</i>"]
     GRA["Prometheus + Grafana (ЛР4)<br/><i>хмара: Managed Grafana + CloudWatch</i>"]
-    PG[("PostgreSQL: сховище даних, метадані Airflow і MLflow<br/><i>хмара: Amazon RDS for PostgreSQL</i>")]
-    MINIO[("MinIO: сирі дані, remote DVC, артефакти MLflow<br/><i>хмара: Amazon S3</i>")]
+    RAG["RAG: ingest / evaluate (Python, sentence-transformers на CPU)<br/><i>хмара: той самий код у контейнері</i>"]
+    PG[("PostgreSQL + pgvector: сховище даних, індекс RAG, метадані Airflow і MLflow<br/><i>хмара: Amazon RDS for PostgreSQL</i>")]
+    MINIO[("SeaweedFS (S3 API): сирі дані, корпус, remote DVC, артефакти MLflow<br/><i>хмара: Amazon S3</i>")]
   end
   subgraph EXT["Поза стеком compose"]
     direction LR
@@ -24,7 +25,9 @@ flowchart TB
   APIS --> FE
   APIS --> MLS
   GRA --> APIS
-  LLM --> MINIO
+  RAG --> PG
+  RAG --> LLM
+  RAG --> MLS
   DVCC --> MINIO
   ENV -. "облікові дані" .-> LAP
   GH -. "код" .-> LAP
