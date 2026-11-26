@@ -24,6 +24,10 @@ spec:
           env:
             - {name: MODEL_NAME, value: airq-pm25-next-day}
             - {name: MODEL_ALIAS, value: champion}
+            # повтори робить сам сервіс (кожні 10 с); вбудовані повтори клієнта MLflow з
+            # експоненційною паузою тримали под хвилинами, якщо MLflow ще не піднявся
+            - {name: MLFLOW_HTTP_REQUEST_MAX_RETRIES, value: "1"}
+            - {name: MLFLOW_HTTP_REQUEST_TIMEOUT, value: "20"}
             - name: MLFLOW_TRACKING_URI
               valueFrom: {configMapKeyRef: {name: airq-env, key: MLFLOW_TRACKING_URI}}
             - name: AIRQ_WAREHOUSE_URL

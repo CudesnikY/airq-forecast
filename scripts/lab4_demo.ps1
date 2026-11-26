@@ -28,7 +28,7 @@ function Save-Json($name, $obj) {
 
 function Prom($query) {
     $q = [uri]::EscapeDataString($query)
-    (Invoke-RestMethod "http://localhost:9090/api/v1/query?query=$q").data.result
+    (Rest "http://localhost:9090/api/v1/query?query=$q").data.result
 }
 
 function Wait-DriftJob([datetime]$after, [int]$minutes = 9) {
@@ -50,7 +50,7 @@ function Promote {
     Step "Просування нової версії без перезбирання образу" {
         PortForward ml-api 8080 8080 | Out-Null
         WaitUrl "http://localhost:8080/health" 2 "ml-api"
-        $before = Invoke-RestMethod http://localhost:8080/version
+        $before = Rest http://localhost:8080/version
         $imgBefore = MlImage
         Write-Host "до: модель v$($before.model_version), образ $imgBefore"
 
@@ -64,10 +64,10 @@ function Promote {
         Stop-Forwards   # старий под зник разом зі своїм port-forward
         PortForward ml-api 8080 8080 | Out-Null
         WaitUrl "http://localhost:8080/health" 2 "ml-api"
-        $after = Invoke-RestMethod http://localhost:8080/version
+        $after = Rest http://localhost:8080/version
         $imgAfter = MlImage
         $body = Get-Content scripts/smoke_request.json -Raw -Encoding UTF8
-        $pred = Invoke-RestMethod -Method Post -Uri http://localhost:8080/predict -ContentType "application/json" -Body $body
+        $pred = Rest http://localhost:8080/predict Post $body
         Write-Host "після: модель v$($after.model_version), образ $imgAfter"
         $same = $imgBefore -eq $imgAfter
         Save-Json "promotion.json" ([ordered]@{
@@ -111,7 +111,7 @@ function Drift {
         $al = $null
         while ((Get-Date) -lt $deadline -and -not $al) {
             Start-Sleep -Seconds 10
-            $al = Invoke-RestMethod "http://localhost:9093/api/v2/alerts?filter=alertname%3D%22AirqInputDrift%22"
+            $al = Rest "http://localhost:9093/api/v2/alerts?filter=alertname%3D%22AirqInputDrift%22"
         }
         if (-not $al) { throw "AirqInputDrift не з'явився в Alertmanager за 3 хв" }
         Save-Json "alerts.json" $al | Write-Host
@@ -147,7 +147,7 @@ function Drift {
         foreach ($q in @('airq_drift_score{feature="pm25_mean"}', 'airq_drift_share_drifted_columns',
                          'airq_window_mae', 'sum(rate(airq_requests_total{endpoint="/predict"}[1m]))')) {
             $e = [uri]::EscapeDataString($q)
-            $res[$q] = (Invoke-RestMethod "http://localhost:9090/api/v1/query_range?query=$e&start=$start&end=$end&step=30").data.result
+            $res[$q] = (Rest "http://localhost:9090/api/v1/query_range?query=$e&start=$start&end=$end&step=30").data.result
         }
         Save-Json "prometheus_range.json" $res | Out-Null
         foreach ($r in (Prom 'airq_drift_score{feature="pm25_mean"}')) { Write-Host "зараз pm25_mean: $($r.value[1])" }
@@ -158,7 +158,7 @@ try {
     if ($Part -in @("all", "promote")) { Promote }
     if ($Part -in @("all", "drift")) { Drift }
     Step "Стан кластера" {
-        $o = (Kc get pods,svc,cronjob,jobs -o wide | Out-String)
+        $o = (Kc get 'pods,svc,cronjob,jobs' -o wide | Out-String)
         Write-Host $o
         Write-Utf8 (Join-Path $Reports "kubectl_after_demo.txt") $o
     }
@@ -173,7 +173,7 @@ try {
 catch {
     $ErrorActionPreference = "Continue"
     Write-Host "`nПОМИЛКА: $_" -ForegroundColor Red
-    Kc get pods,jobs
+    Kc get 'pods,jobs'
 }
 finally {
     Stop-Forwards

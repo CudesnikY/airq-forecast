@@ -194,15 +194,14 @@ try {
         PortForward ml-api 8080 8080 | Out-Null
         WaitUrl "http://localhost:8080/health" 2 "ml-api"
         $body = Get-Content scripts/smoke_request.json -Raw -Encoding UTF8
-        $pred = Invoke-RestMethod -Method Post -Uri http://localhost:8080/predict -ContentType "application/json" `
-            -Headers @{ "X-Request-Source" = "smoke" } -Body $body
-        $ver = Invoke-RestMethod http://localhost:8080/version
+        $pred = Rest http://localhost:8080/predict Post $body @{ "X-Request-Source" = "smoke" }
+        $ver = Rest http://localhost:8080/version
         $smoke = [ordered]@{ predict = $pred; version = $ver }
         if (-not $NoLLM) {
             PortForward llm-api 8081 8080 | Out-Null
             WaitUrl "http://localhost:8081/health" 2 "llm-api"
             $q = '{"question": "What is the WHO 2021 annual guideline level for PM2.5?"}'
-            $smoke.ask = Invoke-RestMethod -Method Post -Uri http://localhost:8081/ask -ContentType "application/json" -Body $q
+            $smoke.ask = Rest http://localhost:8081/ask Post $q
         }
         $json = $smoke | ConvertTo-Json -Depth 6
         Write-Utf8 (Join-Path $Reports "smoke.json") $json
@@ -211,7 +210,7 @@ try {
     }
 
     Step "kubectl get pods,svc" {
-        $out = (Kc get pods,svc -o wide | Out-String)
+        $out = (Kc get 'pods,svc' -o wide | Out-String)
         Write-Host $out
         Write-Utf8 (Join-Path $Reports "kubectl_get_pods_svc.txt") $out
         Kc get cronjob
@@ -226,7 +225,7 @@ try {
 catch {
     $ErrorActionPreference = "Continue"
     Write-Host "`nПОМИЛКА: $_" -ForegroundColor Red
-    Kc get pods,svc,jobs
+    Kc get 'pods,svc,jobs'
     Kc get events --sort-by=.lastTimestamp | Select-Object -Last 30
     exit 1
 }

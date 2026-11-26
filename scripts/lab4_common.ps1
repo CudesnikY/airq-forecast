@@ -65,6 +65,15 @@ function WaitUrl($url, $minutes, $what) {
 
 function Kc { & kubectl -n $NS @args }
 
+# HTTP-запит з JSON у UTF-8 в обидва боки. Invoke-RestMethod у Windows PowerShell 5.1 читає
+# відповідь без charset як ISO-8859-1, і "мкг/м³" перетворюється на "Âµg/mÂ³".
+function Rest($uri, $method = "Get", $body = $null, $headers = @{}) {
+    $p = @{ Uri = $uri; Method = $method; UseBasicParsing = $true; Headers = $headers }
+    if ($body) { $p.Body = [Text.Encoding]::UTF8.GetBytes($body); $p.ContentType = "application/json; charset=utf-8" }
+    $r = Invoke-WebRequest @p
+    return ([Text.Encoding]::UTF8.GetString($r.RawContentStream.ToArray()) | ConvertFrom-Json)
+}
+
 # Нативна команда без виводу. У Windows PowerShell 5.1 перенаправлення stderr (2>) при
 # ErrorActionPreference=Stop перетворює будь-який рядок stderr на помилку, тому тут Continue.
 # Код виходу лишається в $LASTEXITCODE.
