@@ -1,0 +1,30 @@
+flowchart TB
+  subgraph LAP["Ноутбук розробника: docker compose"]
+    direction LR
+    AF["Airflow 3: api-server, scheduler, dag-processor<br/><i>хмара: Amazon MWAA</i>"]
+    MLS["Сервер MLflow + реєстр моделей<br/><i>хмара: SageMaker AI managed MLflow</i>"]
+    FE["Feast: offline PostgreSQL, online SQLite<br/><i>хмара: Feast з RDS + ElastiCache</i>"]
+    APIS["Сервіс FastAPI (ЛР4)<br/><i>хмара: AWS App Runner</i>"]
+    LLM["LLM-асистент: векторне сховище + API LLM (ЛР3)<br/><i>хмара: Amazon Bedrock knowledge base</i>"]
+    GRA["Prometheus + Grafana (ЛР4)<br/><i>хмара: Managed Grafana + CloudWatch</i>"]
+    PG[("PostgreSQL: сховище даних, метадані Airflow і MLflow<br/><i>хмара: Amazon RDS for PostgreSQL</i>")]
+    MINIO[("MinIO: сирі дані, remote DVC, артефакти MLflow<br/><i>хмара: Amazon S3</i>")]
+  end
+  subgraph EXT["Поза стеком compose"]
+    direction LR
+    GH["GitHub + Actions (lint CI)<br/><i>хмара: те саме</i>"]
+    DVCC["Клієнт DVC (make data)<br/><i>remote: S3</i>"]
+    ENV["Секрети в .env<br/><i>хмара: AWS Secrets Manager</i>"]
+  end
+  AF --> PG
+  AF --> MINIO
+  MLS --> PG
+  MLS --> MINIO
+  FE --> PG
+  APIS --> FE
+  APIS --> MLS
+  GRA --> APIS
+  LLM --> MINIO
+  DVCC --> MINIO
+  ENV -. "облікові дані" .-> LAP
+  GH -. "код" .-> LAP

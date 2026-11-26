@@ -1,0 +1,44 @@
+flowchart TB
+  subgraph L1["1. Завантаження даних"]
+    RAW["Сирі погодинні CSV<br/>(об'єктне сховище MinIO)"]
+    DVC{{"ВЕРСІЯ ДАНИХ<br/>хеш DVC для data/raw"}}
+    EXT["Airflow: extract<br/>(одна доба за запуск)"]
+  end
+  subgraph L2["2. Підготовка і трансформація"]
+    VAL["Airflow: validate<br/>(схема, кількість рядків)"]
+    TRN["Airflow: transform"]
+    LOAD["Airflow: load<br/>(сховище PostgreSQL,<br/>delete-then-insert)"]
+    QC{{"ПЕРЕВІРКА ЯКОСТІ<br/>Airflow: quality_check<br/>(пропуски, діапазони, дублікати)"}}
+  end
+  subgraph L3["3. Feature store"]
+    FT["Airflow: build_features<br/>таблиця ознак (feature_version)"]
+    OFF["Feast offline<br/>(PostgreSQL)"]
+    ON["Feast online<br/>(SQLite)"]
+    DIV{{"ТУТ РОЗХОДЯТЬСЯ НАВЧАННЯ І ВИКОРИСТАННЯ"}}
+  end
+  subgraph L4["4. Пайплайн навчання"]
+    TR["train.py: baseline + HistGradientBoosting<br/>поділ за часом"]
+    MLF["Трекінг MLflow<br/>(параметри, метрики, версія даних, git commit)"]
+  end
+  subgraph L5["5. Реєстр моделей і розгортання"]
+    REGM["MLflow Model Registry<br/>аліас champion"]
+  end
+  subgraph L6["6. Інференс"]
+    BATCH["Нічний пакетний прогноз (ЛР4)"]
+    API["Сервіс запитів FastAPI (ЛР4)"]
+  end
+  subgraph L7["7. Моніторинг і перенавчання"]
+    MON["Задача дрейфу + MAE із затримкою,<br/>Prometheus / Grafana (ЛР4)"]
+  end
+  RAW --> DVC --> EXT --> VAL --> TRN --> LOAD --> QC --> FT
+  FT --> OFF
+  FT --> ON
+  OFF --- DIV
+  ON --- DIV
+  OFF -- "point-in-time вибірка для навчання" --> TR --> MLF --> REGM
+  REGM -- "завантаження за аліасом" --> BATCH
+  ON -- "свіжі ознаки" --> BATCH
+  BATCH --> API
+  API --> MON
+  QC --> MON
+  MON -- "тригер перенавчання" --> TR
