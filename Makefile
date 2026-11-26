@@ -11,7 +11,9 @@ PSQL ?= docker compose exec -T postgres psql -U airq -d airq
 
 .PHONY: setup lint test up down data data-push data-seed etl-backfill etl-run etl-rerun etl-count \
         bad-data feast-apply feast-pit train reproduce setup-rag rag-db corpus corpus-seed llm-up \
-        llm-check ingest rag-retrieval rag-baseline rag-answers rag-ablation gpu-info
+        llm-check ingest rag-retrieval rag-baseline rag-answers rag-ablation gpu-info \
+        lab4-up lab4-up-nollm lab4-demo lab4-ports images drift-now drift-threshold replay-baseline \
+        replay-shift promote lab4-test
 
 setup:  ## встановити зафіксоване середовище з uv.lock
 	uv sync --frozen
@@ -111,3 +113,46 @@ rag-ablation:  ## top_k = 0, 1, 3, 5: пошук + відповіді + табл
 gpu-info:  ## GPU і пам'ять, яку зайняв vLLM
 	docker compose exec -T vllm nvidia-smi --query-gpu=name,memory.used,memory.total,power.draw \
 	  --format=csv | tee reports/lab3/gpu.txt
+
+# ---- ЛР4 -----------------------------------------------------------------
+PWSH ?= pwsh
+KC ?= kubectl -n airq
+COMMIT := $(shell git rev-parse --short HEAD)
+
+lab4-up:  ## усе однією командою: compose, Minikube, образи, kubectl apply -k ., smoke-запит
+	$(PWSH) -File scripts/lab4_up.ps1
+
+lab4-up-nollm:  ## те саме без GPU (llm-api масштабується в 0)
+	$(PWSH) -File scripts/lab4_up.ps1 -NoLLM
+
+lab4-demo:  ## просування версії + два вікна моніторингу + сповіщення + перенавчання
+	$(PWSH) -File scripts/lab4_demo.ps1
+
+lab4-ports:  ## Grafana :3000, Prometheus :9090, Alertmanager :9093, MLflow :5000, ml-api :8080
+	$(PWSH) -File scripts/lab4_ports.ps1
+
+images:  ## зібрати образи в Docker усередині Minikube (те саме робить lab4-up)
+	eval $$(minikube -p airq docker-env) && \
+	docker build -t airq/mlflow:lab4 -f infra/mlflow.Dockerfile . && \
+	docker build -t airq/ml-api:lab4 -f docker/ml.Dockerfile --build-arg GIT_COMMIT=$(COMMIT) . && \
+	docker build -t airq/llm-api:lab4 -f docker/llm.Dockerfile --build-arg GIT_COMMIT=$(COMMIT) . && \
+	docker build -t airq/monitor:lab4 -f docker/monitor.Dockerfile --build-arg GIT_COMMIT=$(COMMIT) .
+
+drift-now:  ## позаплановий запуск задачі дрейфу (для налагодження, не для демо stretch)
+	$(KC) create job --from=cronjob/drift-monitor drift-manual-$$(date +%s)
+
+drift-threshold:  ## симуляція вікон: частота хибних тривог і виявлення для кількох порогів
+	uv run --frozen python scripts/drift_threshold.py
+
+replay-baseline:  ## 300 відкладених рядків без змін у /predict (потрібен port-forward :8080)
+	uv run --frozen python scripts/replay.py --mode baseline --align
+
+replay-shift:  ## те саме зі зсувом з configs/monitoring.yaml
+	uv run --frozen python scripts/replay.py --mode shift --align
+
+promote:  ## challenger -> champion і перезапуск ml-api без перезбирання образу
+	uv run --frozen python -m airq.registry promote --from challenger --to champion
+	$(KC) rollout restart deploy/ml-api && $(KC) rollout status deploy/ml-api
+
+lab4-test:  ## тести сервісів і моніторингу
+	uv run --frozen --group serve-ml --group monitor pytest -q tests/test_lab4.py

@@ -1,0 +1,83 @@
+# Правила сповіщень (ЛР4). Пороги і обґрунтування: docs/design.md 6.6.
+groups:
+  - name: airq-drift
+    rules:
+      # Поріг не дублюється тут: задача дрейфу публікує його з configs/monitoring.yaml
+      # як airq_drift_alert_threshold{feature=...}, і правило порівнює з ним.
+      - alert: AirqInputDrift
+        expr: airq_drift_score{method="wasserstein"} > on(feature) airq_drift_alert_threshold
+        labels:
+          severity: warning
+          team: ml
+        annotations:
+          summary: "Дрейф вхідної ознаки {{ $labels.feature }}"
+          description: >-
+            Нормована відстань Вассерштейна до train {{ printf "%.3f" $value }} вища за поріг
+            {{ with printf "airq_drift_alert_threshold{feature='%s'}" $labels.feature | query }}{{ . | first | value | printf "%.2f" }}{{ end }}
+            в останньому вікні моніторингу
+            ({{ with query "airq_drift_window_rows" }}{{ . | first | value | printf "%.0f" }}{{ end }} запитів).
+            Перевірте датчики PM2.5 і звіт Evidently в MLflow (експеримент airq-monitoring).
+          runbook: "docs/design.md#66-моніторинг-і-сповіщення"
+
+      # Якість із затримкою: модель у вікні не краща за baseline "завтра = сьогодні"
+      - alert: AirqModelWorseThanBaseline
+        expr: airq_window_mae >= airq_window_baseline_mae
+        labels:
+          severity: warning
+          team: ml
+        annotations:
+          summary: "MAE моделі у вікні не нижча за baseline"
+          description: >-
+            MAE моделі {{ printf "%.1f" $value }} мкг/м³ не краща за persistence baseline
+            у тому самому вікні.
+
+      # задача дрейфу не відпрацювала три вікна поспіль
+      - alert: AirqDriftJobStale
+        expr: time() - airq_drift_last_run_timestamp_seconds > 900
+        for: 1m
+        labels:
+          severity: warning
+          team: ml
+        annotations:
+          summary: "Задача моніторингу дрейфу не запускалась понад 15 хв"
+          description: "Перевірте CronJob drift-monitor: kubectl -n airq get jobs"
+
+  - name: airq-service
+    rules:
+      - alert: AirqHighErrorRate
+        expr: |
+          sum by (service) (rate(airq_requests_total{status=~"5.."}[5m]))
+            / sum by (service) (rate(airq_requests_total[5m])) > 0.01
+        for: 5m
+        labels: {severity: warning, team: ml}
+        annotations:
+          summary: "{{ $labels.service }}: помилок понад 1 % за 5 хв"
+          description: "Частка відповідей 5xx {{ $value | humanizePercentage }}."
+
+      - alert: AirqPredictLatencyHigh
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(airq_request_latency_seconds_bucket{service="ml-api", endpoint="/predict"}[5m]))) > 0.3
+        for: 5m
+        labels: {severity: warning, team: ml}
+        annotations:
+          summary: "ml-api: p95 /predict понад 300 мс"
+          description: "p95 {{ $value | humanizeDuration }}."
+
+      - alert: AirqAskLatencyHigh
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(airq_request_latency_seconds_bucket{service="llm-api", endpoint="/ask"}[5m]))) > 2
+        for: 5m
+        labels: {severity: warning, team: ml}
+        annotations:
+          summary: "llm-api: p95 /ask понад 2 с"
+          description: "p95 {{ $value | humanizeDuration }}."
+
+      - alert: AirqServiceDown
+        expr: up{job="airq-pods"} == 0
+        for: 2m
+        labels: {severity: critical, team: ml}
+        annotations:
+          summary: "{{ $labels.app }} ({{ $labels.pod }}) не відповідає на /metrics"
+          description: "Под не віддає метрики 2 хв."

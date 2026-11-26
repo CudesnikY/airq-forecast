@@ -1,0 +1,51 @@
+# ЛР4: усі компоненти в Minikube одним kubectl apply -k .
+# Файл лежить у корені, бо ConfigMap збираються з тих самих файлів, що й у ЛР3
+# (configs/rag.yaml, prompts/), а kustomize не читає файли вище свого каталогу.
+# Secret airq-secrets і alertmanager-config тут немає: їх створює scripts/lab4_up.ps1 з .env.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: airq
+
+resources:
+  - k8s/namespace.yaml
+  - k8s/external-services.yaml
+  - k8s/mlflow.yaml
+  - k8s/ml-api.yaml
+  - k8s/llm-api.yaml
+  - k8s/monitoring/prometheus.yaml
+  - k8s/monitoring/pushgateway.yaml
+  - k8s/monitoring/alertmanager.yaml
+  - k8s/monitoring/grafana.yaml
+  - k8s/monitoring/drift-cronjob.yaml
+  - k8s/monitoring/alert-hook.yaml
+
+# Імена без хеш-суфікса: alert-hook створює Job з посиланням на ці ConfigMap за іменем.
+# Після зміни конфігу: kubectl -n airq rollout restart deploy/<name>.
+generatorOptions:
+  disableNameSuffixHash: true
+
+configMapGenerator:
+  - name: airq-env
+    literals:
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+      - PUSHGATEWAY_URL=pushgateway:9091
+      - LLM_BASE_URL=http://vllm:8000/v1
+  - name: airq-rag-config
+    files: [configs/rag.yaml]
+  - name: airq-prompts
+    files:
+      - prompts/answer_rag.md
+      - prompts/answer_closed_book.md
+      - prompts/judge.md
+  - name: airq-monitoring-config
+    files: [configs/monitoring.yaml]
+  - name: prometheus-config
+    files:
+      - k8s/monitoring/prometheus.yml
+      - k8s/monitoring/alert-rules.yml
+  - name: grafana-datasources
+    files: [datasources.yaml=k8s/monitoring/grafana-datasources.yaml]
+  - name: grafana-dashboard-provider
+    files: [dashboards.yaml=k8s/monitoring/grafana-dashboard-provider.yaml]
+  - name: grafana-dashboards
+    files: [k8s/monitoring/dashboards/airq.json]

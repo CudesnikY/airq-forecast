@@ -1,0 +1,57 @@
+# Сервер трекінгу і реєстр моделей у кластері. Образ: офіційний ghcr.io/mlflow/mlflow
+# плюс драйвери PostgreSQL і S3 (infra/mlflow.Dockerfile). Метадані в PostgreSQL,
+# артефакти в S3, клієнти отримують їх через сервер (proxied artifacts).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mlflow
+  labels: {app: mlflow}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: mlflow}}
+  template:
+    metadata:
+      labels: {app: mlflow}
+    spec:
+      containers:
+        - name: mlflow
+          image: airq/mlflow:lab4
+          imagePullPolicy: Never
+          command: ["mlflow", "server"]
+          args:
+            - --backend-store-uri=$(MLFLOW_BACKEND_URI)
+            - --artifacts-destination=s3://mlflow/artifacts
+            - --host=0.0.0.0
+            - --port=5000
+            - --allowed-hosts=*
+          ports: [{name: http, containerPort: 5000}]
+          env:
+            - {name: MLFLOW_S3_ENDPOINT_URL, value: "http://s3:9000"}
+            - {name: AWS_DEFAULT_REGION, value: us-east-1}
+            - name: MLFLOW_BACKEND_URI
+              valueFrom: {secretKeyRef: {name: airq-secrets, key: MLFLOW_BACKEND_URI}}
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom: {secretKeyRef: {name: airq-secrets, key: AWS_ACCESS_KEY_ID}}
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom: {secretKeyRef: {name: airq-secrets, key: AWS_SECRET_ACCESS_KEY}}
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            failureThreshold: 4
+          resources:
+            requests: {cpu: 100m, memory: 512Mi}
+            limits: {memory: 1536Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mlflow
+  labels: {app: mlflow}
+spec:
+  selector: {app: mlflow}
+  ports: [{name: http, port: 5000, targetPort: http}]

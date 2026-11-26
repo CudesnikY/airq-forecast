@@ -1,0 +1,38 @@
+# Налаштування моніторингу (ЛР4). Читають задача дрейфу (CronJob), скрипт програвання трафіку
+# і перенавчання за сповіщенням. Поріг сповіщення задається тут один раз: задача дрейфу
+# публікує його в Prometheus як airq_drift_alert_threshold, і правило порівнює з ним.
+model:
+  name: airq-pm25-next-day
+  alias: champion
+
+window:
+  # Демо: вікно 5 хв, CronJob кожні 5 хв (k8s/monitoring/drift-cronjob.yaml).
+  # У продакшні: ковзне вікно 30 днів (~360 прогнозів), розрахунок раз на добу о 03:00.
+  minutes: 5
+  min_rows: 100          # менше рядків: статистика ненадійна, дрейф не рахуємо
+
+reference: train         # reference/train.csv.gz моделі champion: те, на чому її навчено
+
+drift:
+  # DataDriftPreset Evidently: тест на кожну колонку і частка колонок з дрейфом
+  num_method: ks         # Колмогоров-Смирнов, p-value < 0.05 означає дрейф колонки
+  cat_method: chisquare
+  stattest_threshold: 0.05
+  drift_share: 0.5       # стандартний поріг частки колонок; на ньому НЕ сповіщаємо (design.md 6.6)
+  categorical: [station]
+  # окремо для кожної числової ознаки і прогнозу: нормована відстань Вассерштейна
+  score_method: wasserstein
+
+alert:
+  feature: pm25_mean     # найважливіша ознака: на ній тримається і baseline, і модель
+  method: wasserstein
+  threshold: 0.15        # обґрунтування в design.md 6.6 і reports/lab4/threshold.md
+
+# Що вносить scripts/replay.py --mode shift (і що має зловити моніторинг)
+injection:
+  description: >-
+    збій калібрування датчиків PM2.5: усі ознаки PM2.5 рядка множаться на factor
+  features: [pm25_mean, pm25_max, pm25_lag1, pm25_mean_7d]
+  factor: 2.0
+  fraction: 0.3
+  rows_per_window: 300

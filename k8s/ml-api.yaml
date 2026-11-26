@@ -1,0 +1,51 @@
+# ML-сервіс. Версія моделі не задана в образі: под під час старту бере models:/<name>@champion
+# з MLflow (кластерний DNS mlflow:5000). Поки модель не завантажена, /health віддає 503 і под
+# не отримує трафік; liveness дивиться на /livez, тож под без моделі не перезапускається по колу.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ml-api
+  labels: {app: ml-api}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: ml-api}}
+  template:
+    metadata:
+      labels: {app: ml-api}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+    spec:
+      containers:
+        - name: ml-api
+          image: airq/ml-api:lab4
+          imagePullPolicy: Never
+          ports: [{name: http, containerPort: 8080}]
+          env:
+            - {name: MODEL_NAME, value: airq-pm25-next-day}
+            - {name: MODEL_ALIAS, value: champion}
+            - name: MLFLOW_TRACKING_URI
+              valueFrom: {configMapKeyRef: {name: airq-env, key: MLFLOW_TRACKING_URI}}
+            - name: AIRQ_WAREHOUSE_URL
+              valueFrom: {secretKeyRef: {name: airq-secrets, key: AIRQ_WAREHOUSE_URL}}
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 5
+            failureThreshold: 2
+          livenessProbe:
+            httpGet: {path: /livez, port: http}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 1Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ml-api
+  labels: {app: ml-api}
+spec:
+  selector: {app: ml-api}
+  ports: [{name: http, port: 8080, targetPort: http}]

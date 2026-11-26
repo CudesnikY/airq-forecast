@@ -1,0 +1,43 @@
+flowchart TB
+  RP["scripts/replay.py, smoke-запит<br/>(kubectl port-forward)"]
+  subgraph MK["Minikube (драйвер docker), namespace airq"]
+    ML["Deployment ml-api<br/>FastAPI: /predict /feedback /health /metrics<br/>модель: models:/airq-pm25-next-day@champion"]
+    LA["Deployment llm-api<br/>FastAPI: /ask /health /metrics<br/>ConfigMap: configs/rag.yaml, prompts/"]
+    MF["Deployment mlflow<br/>сервер трекінгу і реєстр моделей"]
+    CJ["CronJob drift-monitor, кожні 5 хв<br/>Evidently DataDriftPreset + Вассерштейн"]
+    PGW["Pushgateway"]
+    PR["Prometheus<br/>scrape + правила сповіщень"]
+    GR["Grafana<br/>дашборд airq"]
+    AM["Alertmanager"]
+    HK["alert-hook"]
+    RJ["Job retrain<br/>кандидат з аліасом challenger"]
+    EXS["Service postgres / s3 / vllm<br/>EndpointSlice: host.minikube.internal"]
+  end
+  subgraph DC["docker compose на тому самому комп'ютері (стан і GPU)"]
+    PG[("PostgreSQL + pgvector<br/>журнал запитів, індекс RAG,<br/>backend store MLflow")]
+    S3[("SeaweedFS, S3 API<br/>артефакти MLflow, remote DVC")]
+    VL["vLLM :8000, RTX 5070 Ti<br/>Qwen2.5-7B-Instruct-AWQ"]
+  end
+  TG(["Telegram: черговий ML-інженер"])
+
+  RP --> ML
+  RP --> LA
+  ML -- "аліас -> версія, артефакт" --> MF
+  ML -- "журнал кожного запиту" --> EXS
+  LA -- "пошук, генерація" --> EXS
+  MF --> EXS
+  CJ -- "reference: train champion" --> MF
+  CJ -- "поточне вікно" --> EXS
+  CJ -- "push" --> PGW
+  PR -- "scrape" --> ML
+  PR -- "scrape" --> LA
+  PR -- "scrape" --> PGW
+  GR --> PR
+  PR -- "AirqInputDrift" --> AM
+  AM --> TG
+  AM -- "webhook" --> HK
+  HK -- "створює" --> RJ
+  RJ -- "нова версія" --> MF
+  EXS --> PG
+  EXS --> S3
+  EXS --> VL

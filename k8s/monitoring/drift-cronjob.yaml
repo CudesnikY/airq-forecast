@@ -1,0 +1,47 @@
+# Моніторинг за розкладом: кожні 5 хв порівнює останнє 5-хвилинне вікно журналу запитів
+# з train моделі champion (Evidently), штовхає числа в Pushgateway, звіт логує в MLflow.
+# Розклад і вікно демонстраційні; у продакшні вікно 30 днів і запуск раз на добу (design.md 6.6).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: drift-monitor
+  labels: {app: drift-monitor}
+spec:
+  schedule: "*/5 * * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 120
+  successfulJobsHistoryLimit: 5
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    metadata:
+      labels: {app: drift-monitor}
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 240
+      template:
+        metadata:
+          labels: {app: drift-monitor}
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: drift
+              image: airq/monitor:lab4
+              imagePullPolicy: Never
+              command: ["python", "-m", "airq.monitoring.drift"]
+              env:
+                - {name: AIRQ_MONITORING_CONFIG, value: /app/configs/monitoring.yaml}
+                - name: MLFLOW_TRACKING_URI
+                  valueFrom: {configMapKeyRef: {name: airq-env, key: MLFLOW_TRACKING_URI}}
+                - name: PUSHGATEWAY_URL
+                  valueFrom: {configMapKeyRef: {name: airq-env, key: PUSHGATEWAY_URL}}
+                - name: AIRQ_WAREHOUSE_URL
+                  valueFrom: {secretKeyRef: {name: airq-secrets, key: AIRQ_WAREHOUSE_URL}}
+              volumeMounts:
+                - {name: config, mountPath: /app/configs/monitoring.yaml, subPath: monitoring.yaml}
+              resources:
+                requests: {cpu: 200m, memory: 512Mi}
+                limits: {memory: 1536Mi}
+          volumes:
+            - name: config
+              configMap: {name: airq-monitoring-config}

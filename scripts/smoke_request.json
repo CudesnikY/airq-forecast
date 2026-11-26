@@ -1,0 +1,10 @@
+{
+  "station": "Dongsi",
+  "feature_date": "2016-12-01",
+  "features": {
+    "pm25_mean": 120.0, "pm25_max": 210.0, "pm25_lag1": 95.0, "pm25_mean_7d": 101.0,
+    "pm10_mean": 150.0, "no2_mean": 72.0, "so2_mean": 21.0, "co_mean": 1800.0,
+    "o3_mean": 18.0, "temp_mean": -0.5, "dewp_mean": -8.0, "pres_mean": 1025.0,
+    "wspm_mean": 1.2, "rain_sum": 0.0
+  }
+}

@@ -5,3 +5,6 @@ __pycache__/
 .env
 data/bad/
 data/feast/
+.cache/
+reports/lab4/pf-*
+lab4_results.zip

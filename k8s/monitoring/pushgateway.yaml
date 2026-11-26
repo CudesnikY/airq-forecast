@@ -1,0 +1,39 @@
+# Задача дрейфу відпрацьовує і завершується, тому свої числа вона штовхає сюди,
+# а Prometheus забирає їх з Pushgateway (job="airq_drift").
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pushgateway
+  labels: {app: pushgateway}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: pushgateway}}
+  template:
+    metadata:
+      labels: {app: pushgateway}
+    spec:
+      containers:
+        - name: pushgateway
+          image: prom/pushgateway:v1.11.1
+          args: ["--persistence.file=/data/metrics", "--persistence.interval=1m"]
+          ports: [{name: http, containerPort: 9091}]
+          volumeMounts: [{name: data, mountPath: /data}]
+          readinessProbe:
+            httpGet: {path: /-/ready, port: http}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /-/healthy, port: http}
+            periodSeconds: 15
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {memory: 128Mi}
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: pushgateway, labels: {app: pushgateway}}
+spec:
+  selector: {app: pushgateway}
+  ports: [{name: http, port: 9091, targetPort: http}]

@@ -32,6 +32,9 @@ FEATURE_COLUMNS = [
     "wspm_mean",
     "rain_sum",
 ]
+# Вхід моделі: код станції, календар цільової доби і ознаки доби D.
+# Тут, а не в train.py, бо цей самий порядок колонок потрібен сервісу (ЛР4).
+MODEL_INPUT_COLUMNS = ["station_code", "month", "day_of_week", *FEATURE_COLUMNS]
 # Під час використання беруться із запиту (з дати прогнозу), у таблиці не зберігаються.
 REQUEST_COLUMNS = ["station", "month", "day_of_week"]
 LOOKBACK_DAYS = 7

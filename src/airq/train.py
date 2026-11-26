@@ -5,6 +5,11 @@
 
     uv run python -m airq.train                # обидва запуски в MLflow + реєстрація
     uv run python -m airq.train --no-register  # для перевірки відтворюваності
+    uv run python -m airq.train --alias challenger  # нова версія без зміни champion (ЛР4)
+
+Разом з моделлю логуються reference/train.csv.gz і reference/test.csv.gz: ознаки, ціль і
+прогноз моделі. Перший файл є еталонним вікном для моніторингу дрейфу, другий потрібен
+для порівняння кандидата з champion на тому самому відкладеному періоді (ЛР4).
 """
 
 from __future__ import annotations
@@ -12,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import tempfile
 from pathlib import Path
 
 import mlflow
@@ -24,7 +30,12 @@ from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.metrics import mean_absolute_error, root_mean_squared_error
 
 from airq.etl import read_raw, transform
-from airq.features import FEATURE_COLUMNS, FEATURE_VERSION, add_request_features, build_features
+from airq.features import (
+    FEATURE_VERSION,
+    MODEL_INPUT_COLUMNS,
+    add_request_features,
+    build_features,
+)
 from airq.lineage import ROOT, data_version, git_commit, git_is_dirty
 from airq.schema import STATIONS
 
@@ -52,7 +63,8 @@ SKOPS_TRUSTED = [
     "sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor",
     "sklearn.utils.validation.check_array",
 ]
-X_COLUMNS = ["station_code", "month", "day_of_week", *FEATURE_COLUMNS]
+X_COLUMNS = MODEL_INPUT_COLUMNS
+REFERENCE_COLUMNS = ["station", "feature_date", *X_COLUMNS, "target", "prediction"]
 
 
 def build_dataset(raw_dir) -> pd.DataFrame:
@@ -101,8 +113,21 @@ def lineage_tags() -> dict[str, str]:
     }
 
 
+def log_reference(model, parts: dict[str, pd.DataFrame]) -> None:
+    """Еталонні вибірки для моніторингу: те, на чому модель навчалась, і відкладений test."""
+    with tempfile.TemporaryDirectory() as d:
+        for name in ("train", "test"):
+            df = parts[name].assign(prediction=model.predict(parts[name][X_COLUMNS]))
+            path = Path(d) / f"{name}.csv.gz"
+            df[REFERENCE_COLUMNS].to_csv(path, index=False)
+            mlflow.log_artifact(str(path), artifact_path="reference")
+
+
 def run(
-    register: bool = True, experiment: str = EXPERIMENT, extra_tags: dict | None = None
+    register: bool = True,
+    experiment: str = EXPERIMENT,
+    extra_tags: dict | None = None,
+    alias: str = "champion",
 ) -> dict:
     raw_dir = os.environ.get("AIRQ_RAW_DIR", ROOT / "data" / "raw")
     ds = build_dataset(raw_dir)
@@ -149,6 +174,7 @@ def run(
             # модель наша власна: дозволяємо типи, які skops позначає для HistGradientBoosting
             skops_trusted_types=SKOPS_TRUSTED,
         )
+        log_reference(model, parts)
         model_run = r.info.run_id
 
     print(f"запуск baseline {baseline_run}: test MAE {res_b['test_mae']:.3f}")
@@ -159,8 +185,8 @@ def run(
         client = MlflowClient()
         for k, v in {**tags, "baseline_test_mae": f"{res_b['test_mae']:.4f}"}.items():
             client.set_model_version_tag(MODEL_NAME, mv.version, k, v)
-        client.set_registered_model_alias(MODEL_NAME, "champion", mv.version)
-        print(f"зареєстровано {MODEL_NAME} v{mv.version} з аліасом 'champion'")
+        client.set_registered_model_alias(MODEL_NAME, alias, mv.version)
+        print(f"зареєстровано {MODEL_NAME} v{mv.version} з аліасом '{alias}'")
     return {
         "baseline_run": baseline_run,
         "model_run": model_run,
@@ -173,11 +199,12 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-register", action="store_true")
     ap.add_argument("--experiment", default=EXPERIMENT)
+    ap.add_argument("--alias", default="champion", help="аліас для нової версії")
     ap.add_argument("--tag", action="append", default=[], help="додатковий тег запуску key=value")
     ap.add_argument("--output-json", help="записати id запусків і метрики в цей файл")
     a = ap.parse_args()
     extra = dict(t.split("=", 1) for t in a.tag)
-    res = run(register=not a.no_register, experiment=a.experiment, extra_tags=extra)
+    res = run(register=not a.no_register, experiment=a.experiment, extra_tags=extra, alias=a.alias)
     if a.output_json:
         Path(a.output_json).write_text(json.dumps(res, indent=2))
 

@@ -234,6 +234,83 @@ k = 0 це та сама LLM без пошуку, тобто LLM-baseline.
 
 Кожен запуск з відповідями логує токени (як їх рахує сервер), час GPU і p50 / p95 затримки по 30 викликах; перший виклик у прогоні без пошуку був першим після старту сервера, тобто холодним (0,31 с). Інференс локальний, тож `cost_usd = 0`; ресурс: RTX 5070 Ti 16 ГБ, vLLM зайняв 15 357 МіБ ([reports/lab3/gpu.txt](reports/lab3/gpu.txt)), 0,34 с GPU на відповідь при k = 5. Ті самі токени через API gpt-4.1-mini коштували б близько $0,0008 за запит з оцінкою. Чому обрано локальний інференс: [design.md §6.3, §6.7, §7.1](docs/design.md#63-продуктивність).
 
+## ЛР4: розгортання в Minikube і моніторинг
+
+Обидва сервіси, сервер MLflow і моніторинг працюють у Minikube; PostgreSQL (з pgvector), S3 і vLLM лишились у docker compose на тому самому комп'ютері (vLLM потрібна GPU, а стан не хочеться тримати в томі Minikube). Топологія і пояснення: [design.md §6.1](docs/design.md#61-загальна-архітектура).
+
+![Топологія кластера](docs/diagrams/cluster.png)
+
+### Що потрібно
+
+- Docker Desktop, контейнерам доступно щонайменше 8 ГБ пам'яті (Minikube бере 6 ГБ; vLLM окремо займає GPU і кілька ГБ RAM). Якщо пам'яті мало: `-Memory 4g` або `-NoLLM`.
+- Minikube і kubectl: `winget install Kubernetes.minikube` і `winget install Kubernetes.kubectl`.
+- uv, git. Для LLM-сервісу: GPU NVIDIA з 16 ГБ і готовий індекс з ЛР3 (без них використовуйте `-NoLLM`).
+- Telegram для сповіщень (необов'язково, без нього сповіщення видно лише в Alertmanager): створіть бота в @BotFather, напишіть йому будь-що, відкрийте `https://api.telegram.org/bot<ТОКЕН>/getUpdates` і візьміть `chat.id`. Токен і id впишіть у свій `.env` (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`). `.env` у git не потрапляє; у кластер ці значення йдуть лише через Secret.
+
+### Одна команда
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\lab4_up.ps1          # Windows
+pwsh scripts/lab4_up.ps1 -NoLLM                                      # без GPU; або make lab4-up
+```
+
+Скрипт ([scripts/lab4_up.ps1](scripts/lab4_up.ps1)) з чистого клону: створює `.env` з `.env.example`, ставить середовище з `uv.lock`, піднімає PostgreSQL і S3 (і vLLM), запускає Minikube, збирає чотири образи з репозиторію, створює Secret з `.env`, виконує `kubectl apply -k .`, перевіряє, що в реєстрі є `champion` з еталонною вибіркою (якщо ні, тягне дані через DVC і навчає модель), чекає готовності всіх подів і робить smoke-запит до `/predict` (і `/ask`). Лог з часом кожного кроку: `reports/lab4/lab4_up.log`.
+
+⟪UP_DURATION⟫
+
+### Образи
+
+Чотири образи збираються з кореня репозиторію звичайним `docker build`; скрипт спрямовує docker CLI на Docker усередині Minikube (`minikube docker-env`), тож образи одразу там і реєстр не потрібен (`imagePullPolicy: Never`):
+
+```sh
+eval $(minikube -p airq docker-env)          # PowerShell: minikube -p airq docker-env --shell powershell | Invoke-Expression
+docker build -t airq/ml-api:lab4  -f docker/ml.Dockerfile .
+docker build -t airq/llm-api:lab4 -f docker/llm.Dockerfile .
+docker build -t airq/monitor:lab4 -f docker/monitor.Dockerfile .
+docker build -t airq/mlflow:lab4  -f infra/mlflow.Dockerfile .
+```
+
+Кожен образ ставить лише свою групу залежностей з `uv.lock` (`uv export --only-group serve-ml | serve-llm | monitor`), тож версії бібліотек ті самі, що при навчанні. В LLM-образ ставиться CPU-збірка PyTorch тієї самої версії і запікається модель ембедингів з `configs/rag.yaml`; LLM у кластер не потрапляє, сервіс звертається до vLLM по HTTP.
+
+| Сервіс | Ендпоінти | Готовність (`/health`) |
+|---|---|---|
+| `ml-api` ([src/airq/serving/ml_app.py](src/airq/serving/ml_app.py)) | `POST /predict`, `POST /feedback`, `GET /version`, `/metrics`, `/livez` | 503, поки модель не завантажена з реєстру; liveness дивиться на `/livez`, тому под без моделі не отримує трафік, але й не перезапускається по колу |
+| `llm-api` ([src/airq/serving/llm_app.py](src/airq/serving/llm_app.py)) | `POST /ask`, `GET /version`, `/metrics`, `/livez` | 503, поки не завантажено модель ембедингів, індекс не збігається з конфігом (`index_version`) або vLLM не відповідає |
+
+Конфігурація: `configs/rag.yaml` і `prompts/` (ті самі файли, що в ЛР3), `configs/monitoring.yaml` і адреси сервісів ідуть у ConfigMap через `configMapGenerator` у [kustomization.yaml](kustomization.yaml); паролі, ключі S3 і токен Telegram у Secret, який скрипт збирає з `.env`. Readiness і liveness проби на обох сервісах: [k8s/ml-api.yaml](k8s/ml-api.yaml), [k8s/llm-api.yaml](k8s/llm-api.yaml).
+
+### Стан кластера
+
+```
+⟪KUBECTL_GET⟫
+```
+
+### Модель з реєстру за аліасом, просування без перезбирання
+
+`ml-api` під час старту бере `models:/airq-pm25-next-day@champion` з MLflow у кластері (`http://mlflow:5000`, кластерний DNS); шляху до моделі в образі немає. Перевірка ([scripts/lab4_demo.ps1](scripts/lab4_demo.ps1) `-Part promote`): навчити нову версію з аліасом `challenger`, перенести на неї `champion` (`python -m airq.registry promote`), `kubectl rollout restart deploy/ml-api`, і `/version` показує нову версію при тому самому ідентифікаторі образу.
+
+⟪PROMOTION⟫
+
+### Моніторинг за розкладом
+
+CronJob `drift-monitor` кожні 5 хвилин бере з журналу запитів останнє 5-хвилинне вікно і порівнює його з train моделі `champion` (артефакт `reference/train.csv.gz`, який тепер логується разом з моделлю): Evidently DataDriftPreset (KS для числових ознак, χ² для станції, частка колонок з дрейфом), нормована відстань Вассерштейна по кожній ознаці й по прогнозу, MAE моделі й baseline на запитах з фактом. Числа йдуть у Pushgateway, звіт Evidently в MLflow (експеримент `airq-monitoring`). Сервіси віддають `/metrics` (кількість запитів, затримка, помилки), Prometheus знаходить поди через Kubernetes API. Дашборд Grafana [k8s/monitoring/dashboards/airq.json](k8s/monitoring/dashboards/airq.json) підтягується автоматично. Метрики, пороги, розклад і канал: [design.md §6.6](docs/design.md#66-моніторинг-і-сповіщення).
+
+### Внесений дрейф, поріг, сповіщення
+
+[scripts/replay.py](scripts/replay.py) бере рядки з відкладеного року (validation + test, 2016-03-01..2017-02-27, модель їх не бачила) і шле в `/predict` ML-сервісу, а потім факт у `/feedback`; сервіс пише кожен запит у журнал, і саме його читає задача моніторингу. Спершу 300 рядків без змін (вікно 1), потім 300 рядків зі зсувом (вікно 2): **у 30 % рядків усі ознаки PM2.5 (`pm25_mean`, `pm25_max`, `pm25_lag1`, `pm25_mean_7d`) помножено на 2**, як при збої калібрування частини датчиків. Параметри в [configs/monitoring.yaml](configs/monitoring.yaml), фактична кількість уражених рядків у `reports/lab4/replay_shift.json`.
+
+Поріг: сповіщення `AirqInputDrift`, коли нормована відстань Вассерштейна для `pm25_mean` у вікні перевищує 0,15. Перед вибором я перевірив, що робить зсув з метриками на 500 симульованих вікнах ([reports/lab4/threshold.md](reports/lab4/threshold.md)): при 0,15 хибна тривога на вікнах без зсуву 4 %, а зсув ×2 у 30 % рядків виявляється в 97 % вікон. Стандартна частка колонок з дрейфом 0,5 не годиться: через справжню зміну SO2 і вітру між роками вона спрацьовує в 36 % вікон без жодного зсуву. Повне обґрунтування (частота хибних тривог, ціна пропуску, чого цей поріг не ловить): [design.md §6.6](docs/design.md#66-моніторинг-і-сповіщення).
+
+![поріг](reports/lab4/threshold.png)
+
+⟪DRIFT_RESULTS⟫
+
+### Stretch: перенавчання за сповіщенням
+
+Alertmanager шле `AirqInputDrift` не лише в Telegram, а й webhook-ом в `alert-hook` ([src/airq/monitoring/alert_hook.py](src/airq/monitoring/alert_hook.py)). Той створює Kubernetes Job `retrain-…` ([src/airq/monitoring/retrain.py](src/airq/monitoring/retrain.py)): train поточного `champion` плюс запити вікна, що спрацювало, з фактом; кандидат порівнюється з `champion` на відкладеному test (без рядків, що потрапили у вікно) і реєструється з аліасом `challenger` і тегами `trigger=alert`, `promotion_rule=pass|fail`. `champion` не змінюється: просування затверджує людина (design.md §5.5). Повтор того самого сповіщення не створює другого Job: ім'я Job виводиться з відбитка сповіщення і часу його початку.
+
+⟪STRETCH⟫
+
 ## Таблиця зрілості (maturity scorecard)
 
 | ЛР | Що | Стан | Підтвердження |
@@ -264,6 +341,20 @@ k = 0 це та сама LLM без пошуку, тобто LLM-baseline.
 | 3 | Набір для оцінки з релевантними сторінками й еталонами, перефразовані питання | є | [data/eval/questions.yaml](data/eval/questions.yaml) |
 | 3 | Hit rate і MRR, метрика відповідей, таблиця за top-k | є | [README ЛР3](#результати-змінюємо-top-k), [reports/lab3/ablation.md](reports/lab3/ablation.md) |
 | 3 | Токени, вартість, p50 / p95 затримки для кожного запуску, обґрунтування локального інференсу | є | [README ЛР3](#вартість-і-затримка), [design.md §6.7](docs/design.md#67-вартість) |
+| 4 | Проєктний документ: хто отримує сповіщення і хто затверджує просування, реальна топологія кластера, виміряна продуктивність, метрики / пороги / розклад / канал моніторингу, сервіс інференсу, результати моніторингу | є | [design.md §5.5, §6.1, §6.2, §6.3, §6.6, §7.3](docs/design.md#55-участь-людини), [діаграма](docs/diagrams/cluster.png) |
+| 4 | Образи ML- і LLM-сервісу збираються з репозиторію документованою командою; health-ендпоінт не готовий без моделі, є `/metrics` | є | [docker/](docker), [README ЛР4](#образи), [tests/test_lab4.py](tests/test_lab4.py) |
+| 4 | LLM-сервіс тонкий, конфіг (модель, промпти, top-k) з того самого файлу, що в ЛР3 | є | [k8s/llm-api.yaml](k8s/llm-api.yaml), [kustomization.yaml](kustomization.yaml) |
+| 4 | Deployment і Service на кожен сервіс, ConfigMap, Secret, readiness і liveness проби | є | [k8s/](k8s), [kustomization.yaml](kustomization.yaml) |
+| 4 | Сервер трекінгу в кластері, доступний сервісу за кластерним DNS | є | [k8s/mlflow.yaml](k8s/mlflow.yaml) |
+| 4 | Модель з реєстру за аліасом; просування нової версії і перезапуск без перезбирання образу | є | [README ЛР4](#модель-з-реєстру-за-аліасом-просування-без-перезбирання), `reports/lab4/promotion.json` |
+| 4 | `kubectl get pods,svc`: обидва сервіси, MLflow і моніторинг готові | є | [README ЛР4](#стан-кластера) |
+| 4 | Моніторинг за розкладом: reference проти поточного вікна, дрейф по ознаках, дрейф прогнозу, якість після надходження фактів | є | [k8s/monitoring/drift-cronjob.yaml](k8s/monitoring/drift-cronjob.yaml), [src/airq/monitoring/drift.py](src/airq/monitoring/drift.py) |
+| 4 | Метрики сервісів і дрейфу в Prometheus (scrape + Pushgateway), дашборд Grafana з двома вікнами | є | [k8s/monitoring/](k8s/monitoring), [скріншот](#внесений-дрейф-поріг-сповіщення) |
+| 4 | Внесений дрейф (перетворення і частка рядків задокументовані) через `/predict`, виявлений задачею | є | [scripts/replay.py](scripts/replay.py), [configs/monitoring.yaml](configs/monitoring.yaml), `reports/lab4/drift_window*.log` |
+| 4 | Обґрунтований поріг: чому це значення, частота хибних тривог, ціна пропуску | є | [design.md §6.6](docs/design.md#66-моніторинг-і-сповіщення), [reports/lab4/threshold.md](reports/lab4/threshold.md) |
+| 4 | Сповіщення доставлено людині (Telegram через Alertmanager) | є | [k8s/monitoring/alert-rules.yml](k8s/monitoring/alert-rules.yml), [скріншот](#внесений-дрейф-поріг-сповіщення) |
+| 4 | Stretch: сповіщення саме запускає перенавчання кандидата | є | [README ЛР4](#stretch-перенавчання-за-сповіщенням), `reports/lab4/retrain.log` |
+| 4 | Одна команда з чистого клону піднімає все і робить smoke-запит; час указано | є | [scripts/lab4_up.ps1](scripts/lab4_up.ps1), [README ЛР4](#одна-команда) |
 
 Рядки складено за вимогами лабораторних. Appendix 3 (офіційного шаблону таблиці) в моїх матеріалах не було, тому формулювання варто звірити з ним.
 

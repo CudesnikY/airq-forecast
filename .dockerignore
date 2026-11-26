@@ -1,0 +1,15 @@
+.git
+.venv
+.cache
+.dvc/cache
+.dvc/tmp
+data/
+corpus/raw/
+reports/
+docs/
+notebooks/
+mlruns/
+**/__pycache__
+**/*.pyc
+.env
+!data/raw.dvc

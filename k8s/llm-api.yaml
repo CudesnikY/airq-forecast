@@ -1,0 +1,59 @@
+# LLM-сервіс: тонкий контейнер, LLM працює поза кластером (vLLM на GPU, сервіс vllm).
+# configs/rag.yaml і prompts/ ті самі файли, що в ЛР3; вони приходять з ConfigMap
+# (configMapGenerator у kustomization.yaml), тож модель, промпти і top-k задані в одному місці.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llm-api
+  labels: {app: llm-api}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: llm-api}}
+  template:
+    metadata:
+      labels: {app: llm-api}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+    spec:
+      containers:
+        - name: llm-api
+          image: airq/llm-api:lab4
+          imagePullPolicy: Never
+          ports: [{name: http, containerPort: 8080}]
+          env:
+            - {name: AIRQ_RAG_CONFIG, value: /app/configs/rag.yaml}
+            # адреса сервера в кластері; модель і решта параметрів з rag.yaml
+            - name: LLM_BASE_URL
+              valueFrom: {configMapKeyRef: {name: airq-env, key: LLM_BASE_URL}}
+            - name: AIRQ_WAREHOUSE_URL
+              valueFrom: {secretKeyRef: {name: airq-secrets, key: AIRQ_WAREHOUSE_URL}}
+          volumeMounts:
+            - {name: rag-config, mountPath: /app/configs/rag.yaml, subPath: rag.yaml}
+            - {name: prompts, mountPath: /app/prompts}
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+            failureThreshold: 2
+          livenessProbe:
+            httpGet: {path: /livez, port: http}
+            initialDelaySeconds: 20
+            periodSeconds: 15
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 200m, memory: 768Mi}
+            limits: {memory: 2Gi}
+      volumes:
+        - name: rag-config
+          configMap: {name: airq-rag-config}
+        - name: prompts
+          configMap: {name: airq-prompts}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: llm-api
+  labels: {app: llm-api}
+spec:
+  selector: {app: llm-api}
+  ports: [{name: http, port: 8080, targetPort: http}]
