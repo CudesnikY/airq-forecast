@@ -21,5 +21,7 @@ def git_commit(root: str | Path = ROOT) -> str:
 
 
 def git_is_dirty(root: str | Path = ROOT) -> bool:
-    out = subprocess.check_output(["git", "status", "--porcelain"], cwd=root, text=True)
+    out = subprocess.check_output(
+        ["git", "status", "--porcelain", "--untracked-files=no"], cwd=root, text=True
+    )
     return bool(out.strip())

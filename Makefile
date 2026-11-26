@@ -10,7 +10,8 @@ AIRFLOW_DATA ?= /opt/airflow/project/data
 PSQL ?= docker compose exec -T postgres psql -U airq -d airq
 
 .PHONY: setup lint test up down data data-push data-seed etl-backfill etl-run etl-rerun etl-count \
-        bad-data feast-apply feast-pit train reproduce
+        bad-data feast-apply feast-pit train reproduce setup-rag rag-db corpus corpus-seed llm-up \
+        llm-check ingest rag-retrieval rag-baseline rag-answers rag-ablation gpu-info
 
 setup:  ## встановити зафіксоване середовище з uv.lock
 	uv sync --frozen
@@ -69,3 +70,44 @@ train:  ## baseline + модель у MLflow, модель реєструєть�
 
 reproduce:  ## відтворити модель @champion за її версією даних і git commit
 	uv run --frozen python -m airq.reproduce --alias champion
+
+# ---- ЛР3 -----------------------------------------------------------------
+PSQL_ADMIN ?= docker compose exec -T postgres psql -U postgres -d airq
+SRC ?= $(HOME)/Downloads
+
+setup-rag:  ## середовище з залежностями RAG (pypdf, openai, sentence-transformers)
+	uv sync --frozen --group rag
+
+rag-db:  ## увімкнути pgvector у базі airq (для бази, створеної ще в ЛР2)
+	$(PSQL_ADMIN) -c "CREATE EXTENSION IF NOT EXISTS vector;"
+
+corpus:  ## отримати PDF корпусу з remote DVC
+	uv run --frozen dvc pull corpus/raw
+
+corpus-seed:  ## тільки для порожнього MinIO: взяти PDF з SRC або з сайтів, звірити sha256, push
+	uv run --frozen --group rag python scripts/seed_corpus.py --from "$(SRC)"
+
+llm-up:  ## vLLM на GPU, OpenAI-сумісний API на :8000
+	docker compose --profile llm up -d vllm
+
+llm-check:  ## чи відповідає LLM-сервер
+	curl -s $(LLM_BASE_URL)/models
+
+ingest:  ## корпус -> фрагменти -> ембединги -> pgvector; друкує кількість документів
+	uv run --frozen --group rag python -m airq.rag.ingest
+
+rag-retrieval:  ## hit rate і MRR для k = 1, 3, 5
+	uv run --frozen --group rag python -m airq.rag.evaluate retrieval --k 1 3 5
+
+rag-baseline:  ## LLM без пошуку (zero-shot baseline)
+	uv run --frozen --group rag python -m airq.rag.evaluate answers --k 0
+
+rag-answers:  ## RAG з top_k з конфігу
+	uv run --frozen --group rag python -m airq.rag.evaluate answers
+
+rag-ablation:  ## top_k = 0, 1, 3, 5: пошук + відповіді + таблиця reports/lab3/ablation.md
+	uv run --frozen --group rag python -m airq.rag.evaluate ablation
+
+gpu-info:  ## GPU і пам'ять, яку зайняв vLLM
+	docker compose exec -T vllm nvidia-smi --query-gpu=name,memory.used,memory.total,power.draw \
+	  --format=csv | tee reports/lab3/gpu.txt

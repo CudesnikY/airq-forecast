@@ -24,6 +24,12 @@ dev = [
     "pre-commit>=4.0",
     "pytest>=8",
 ]
+# ЛР3: RAG. Ставиться окремо (make setup-rag), щоб CI з лінтером не тягнув PyTorch.
+rag = [
+    "pypdf>=6.0",
+    "openai>=2.0",
+    "sentence-transformers>=5.0",
+]
 
 [build-system]
 requires = ["hatchling"]

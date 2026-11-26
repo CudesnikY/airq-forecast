@@ -1,0 +1,186 @@
+# Набір для оцінки RAG: 30 питань по корпусу нормативів.
+# Питання сформульовано за властивостями, без назв документів і унікальних фраз фрагментів.
+# relevant: документ і сторінки PDF (нумерація з 1), де є відповідь. Фрагмент вважається
+# релевантним, якщо він з того самого документа і його сторінки перетинаються з переліченими.
+# key_facts: короткі рядки, які мають бути у правильній відповіді (для детермінованої метрики).
+# Чернетку питань склав Claude за текстом документів; питання, сторінки і відповіді я перевірив.
+
+- id: q01
+  question: What yearly average of fine particulate matter does the global health guidance recommend as the level to aim for?
+  relevant: [{doc: who_aqg_2021, pages: [19, 102, 110]}]
+  reference: The recommended annual PM2.5 guideline level is 5 µg/m³.
+  key_facts: ["5 µg/m"]
+
+- id: q02
+  question: How high may the daily mean of particles smaller than 2.5 micrometres be under the health-based recommendation, and how is that daily value defined statistically?
+  relevant: [{doc: who_aqg_2021, pages: [19, 92, 112]}]
+  reference: 15 µg/m³ as a 24-hour mean, defined as the 99th percentile of the annual distribution of daily means, i.e. 3–4 exceedance days per year.
+  key_facts: ["15 µg/m", "99th percentile"]
+
+- id: q03
+  question: For heavily polluted cities that cannot reach the final level soon, what is the first intermediate step for the daily mean of fine particles?
+  relevant: [{doc: who_aqg_2021, pages: [19, 112, 113]}]
+  reference: Interim target 1 for the 24-hour PM2.5 mean is 75 µg/m³.
+  key_facts: ["75 µg/m"]
+
+- id: q04
+  question: Why does the guidance define stepping-stone levels that are higher than its recommended values?
+  relevant: [{doc: who_aqg_2021, pages: [18, 83]}]
+  reference: Interim targets are higher than the guideline levels so that authorities in highly polluted areas can develop pollution reduction policies that are achievable within realistic time frames.
+  key_facts: ["polluted", "realistic"]
+
+- id: q05
+  question: What yearly average of the brown traffic-related gas did the 2021 update recommend?
+  relevant: [{doc: who_aqg_2021, pages: [19, 139]}]
+  reference: The annual NO2 guideline level is 10 µg/m³.
+  key_facts: ["10 µg/m"]
+
+- id: q06
+  question: What daily mean of nitrogen dioxide does the health guidance consider acceptable?
+  relevant: [{doc: who_aqg_2021, pages: [19, 148]}]
+  reference: 25 µg/m³ as a 24-hour mean (99th percentile, 3–4 exceedance days per year).
+  key_facts: ["25 µg/m"]
+
+- id: q07
+  question: What level is recommended for the gas formed in sunlight from other pollutants, averaged over the warm season?
+  relevant: [{doc: who_aqg_2021, pages: [19, 123, 132]}]
+  reference: The peak-season ozone guideline level is 60 µg/m³ (average of the daily maximum 8-hour mean over the six highest months).
+  key_facts: ["60 µg/m"]
+
+- id: q08
+  question: How much sulfur dioxide over one day does the newest global guidance consider acceptable for health?
+  relevant: [{doc: who_aqg_2021, pages: [19, 153, 162]}]
+  reference: 40 µg/m³ as a 24-hour mean.
+  key_facts: ["40 µg/m"]
+
+- id: q09
+  question: What daily concentration of the odourless gas from incomplete combustion is recommended, and in which unit?
+  relevant: [{doc: who_aqg_2021, pages: [19, 157, 163]}]
+  reference: The 24-hour carbon monoxide guideline level is 4 mg/m³.
+  key_facts: ["4 mg/m"]
+
+- id: q10
+  question: Which guideline values with very short averaging times were kept from the earlier edition because they were not re-evaluated?
+  relevant: [{doc: who_aqg_2021, pages: [20]}]
+  reference: NO2 200 µg/m³ (1-hour), SO2 500 µg/m³ (10-minute), and CO 10 mg/m³ (8-hour), 35 mg/m³ (1-hour) and 100 mg/m³ (15-minute) remain valid.
+  key_facts: ["200", "500"]
+
+- id: q11
+  question: Roughly how many deaths a year are attributed to the joint effect of outdoor and household air pollution?
+  relevant: [{doc: who_aqg_2021, pages: [34]}]
+  reference: Around 7 million deaths, mainly from noncommunicable diseases.
+  key_facts: ["7 million"]
+
+- id: q12
+  question: Below what number of the smallest particles per cubic centimetre can their concentration be regarded as low?
+  relevant: [{doc: who_aqg_2021, pages: [21, 174]}]
+  reference: Low particle number concentration is below 1 000 particles/cm³ (24-hour mean); high is above 10 000 particles/cm³ (24-hour mean) or 20 000 particles/cm³ (1-hour mean).
+  key_facts: ["1000"]
+
+- id: q13
+  question: For which kinds of particles did the guidance give only qualitative practice advice instead of numeric levels?
+  relevant: [{doc: who_aqg_2021, pages: [20, 21]}]
+  reference: Black carbon/elemental carbon, ultrafine particles and sand and dust storms.
+  key_facts: ["black carbon", "ultrafine", "dust"]
+
+- id: q14
+  question: What should authorities maintain to protect people during desert dust episodes in the short term?
+  relevant: [{doc: who_aqg_2021, pages: [21]}]
+  reference: Dust forecasting programmes with early warning systems and short-term action plans that alert the population to stay indoors and take personal measures to reduce exposure.
+  key_facts: ["warning", "indoors"]
+
+- id: q15
+  question: What annual average is recommended for particles up to 10 micrometres?
+  relevant: [{doc: who_aqg_2021, pages: [19, 116]}]
+  reference: The annual PM10 guideline level is 15 µg/m³.
+  key_facts: ["15 µg/m"]
+
+- id: q16
+  question: Under the new European rules, what is the yearly limit for fine particles and by when must it be met?
+  relevant: [{doc: eu_directive_2024_2881, pages: [30]}]
+  reference: 10 µg/m³ as a calendar-year mean, to be attained by 1 January 2030.
+  key_facts: ["10 µg/m", "2030"]
+
+- id: q17
+  question: What is the European daily limit for fine particles and how many times a year may it be exceeded?
+  relevant: [{doc: eu_directive_2024_2881, pages: [30]}]
+  reference: 25 µg/m³ as a daily mean, not to be exceeded more than 18 times per calendar year.
+  key_facts: ["25 µg/m", "18"]
+
+- id: q18
+  question: At what daily fine particle concentration must European authorities raise the alarm, and over what period is it assessed?
+  relevant: [{doc: eu_directive_2024_2881, pages: [33, 34]}]
+  reference: The PM2.5 alert threshold is 50 µg/m³ as a daily average, measured over 3 consecutive days or less at locations representative of at least 100 km² or a whole zone.
+  key_facts: ["50 µg/m", "3 consecutive days"]
+
+- id: q19
+  question: What must a member state prepare when there is a risk that alert levels will be exceeded in a zone?
+  relevant: [{doc: eu_directive_2024_2881, pages: [6, 23]}]
+  reference: Short-term action plans with emergency measures to reduce the risk or duration of the exceedance.
+  key_facts: ["short-term action plan"]
+
+- id: q20
+  question: Can a person whose health was harmed because an authority broke the air quality rules get compensation, and under what condition?
+  relevant: [{doc: eu_directive_2024_2881, pages: [7, 27]}]
+  reference: Yes, natural persons have the right to claim and obtain compensation when the violation was committed intentionally or negligently by the competent authorities.
+  key_facts: ["compensation", "negligen"]
+
+- id: q21
+  question: By what date must the national laws implementing the recast European air quality rules be in force?
+  relevant: [{doc: eu_directive_2024_2881, pages: [28]}]
+  reference: By 11 December 2026.
+  key_facts: ["11 December 2026"]
+
+- id: q22
+  question: When must the European Commission first check whether the air quality standards still match the science, and how often after that?
+  relevant: [{doc: eu_directive_2024_2881, pages: [2, 9]}]
+  reference: By 31 December 2030 and every 5 years thereafter, or more often if substantial new findings such as revised WHO guidelines require it.
+  key_facts: ["2030", "5 years"]
+
+- id: q23
+  question: What measurement data must European citizens be able to see with hourly updates?
+  relevant: [{doc: eu_directive_2024_2881, pages: [66]}]
+  reference: Hourly up-to-date data per sampling point for sulphur dioxide, nitrogen dioxide, PM10, PM2.5, carbon monoxide and ozone.
+  key_facts: ["hourly", "sampling point"]
+
+- id: q24
+  question: What daily concentration of coarse particles triggers both the information threshold and the alert threshold in the new European rules?
+  relevant: [{doc: eu_directive_2024_2881, pages: [34]}]
+  reference: 90 µg/m³ as a daily mean for PM10.
+  key_facts: ["90 µg/m"]
+
+- id: q25
+  question: Which colour and name does the US index use for values from 101 to 150?
+  relevant: [{doc: epa_aqi_tad_2026, pages: [8, 9, 14]}]
+  reference: Orange, "Unhealthy for Sensitive Groups".
+  key_facts: ["orange", "sensitive groups"]
+
+- id: q26
+  question: Which range of 24-hour fine particle concentrations corresponds to the moderate category of the US index?
+  relevant: [{doc: epa_aqi_tad_2026, pages: [19]}]
+  reference: 9.1–35.4 µg/m³ (24-hour PM2.5), index values 51–100.
+  key_facts: ["9.1", "35.4"]
+
+- id: q27
+  question: Which US urban areas are obliged to publish the index every day?
+  relevant: [{doc: epa_aqi_tad_2026, pages: [6, 27]}]
+  reference: Metropolitan Statistical Areas with a population of more than 350,000.
+  key_facts: ["350,000"]
+
+- id: q28
+  question: When particle pollution is above 100 on the US index, which groups of people must be named as sensitive?
+  relevant: [{doc: epa_aqi_tad_2026, pages: [12]}]
+  reference: People with heart or lung disease, older adults, and children including teenagers.
+  key_facts: ["heart or lung", "older adults", "children"]
+
+- id: q29
+  question: How does the short-term estimate for hourly particle reporting weight the previous hours?
+  relevant: [{doc: epa_aqi_tad_2026, pages: [21, 22]}]
+  reference: The NowCast is an average of the previous 12 hours; when air quality is stable the hours are weighted almost evenly, and when it is variable the most recent hours get more weight, approaching a 3-hour average.
+  key_facts: ["12 hours", "3-hour"]
+
+- id: q30
+  question: Before looking up the breakpoints, to what precision is a fine particle concentration cut?
+  relevant: [{doc: epa_aqi_tad_2026, pages: [18, 20]}]
+  reference: PM2.5 is truncated to 1 decimal place.
+  key_facts: ["1 decimal"]

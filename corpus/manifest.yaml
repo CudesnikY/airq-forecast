@@ -1,0 +1,27 @@
+# Корпус для LLM-компонента: нормативи й рекомендації щодо якості повітря.
+# Усі документи публічні. Файли лежать у corpus/raw (під DVC), sha256 звіряється при індексації.
+documents:
+  - id: who_aqg_2021
+    title: "WHO global air quality guidelines: particulate matter (PM2.5 and PM10), ozone, nitrogen dioxide, sulfur dioxide and carbon monoxide"
+    publisher: World Health Organization
+    year: 2021
+    file: who_aqg_2021.pdf
+    url: https://iris.who.int/handle/10665/345329
+    licence: CC BY-NC-SA 3.0 IGO
+    sha256: 32f3bf1470e20803decb63ab1ee5babf289b4182bc8af94d62b7a5b998642353
+  - id: eu_directive_2024_2881
+    title: "Directive (EU) 2024/2881 on ambient air quality and cleaner air for Europe (recast)"
+    publisher: European Parliament and Council of the EU
+    year: 2024
+    file: eu_directive_2024_2881.pdf
+    url: https://eur-lex.europa.eu/eli/dir/2024/2881/oj
+    licence: "EU legal act, reuse allowed (Commission Decision 2011/833/EU)"
+    sha256: 9690eca1d1234882930fc69ca8b230784cf3bb9e0e247ed81fb66fa4a8a3a395
+  - id: epa_aqi_tad_2026
+    title: "Technical Assistance Document for the Reporting of Daily Air Quality – the Air Quality Index (AQI), May 2026"
+    publisher: U.S. Environmental Protection Agency
+    year: 2026
+    file: epa_aqi_tad_2026.pdf
+    url: https://document.airnow.gov/technical-assistance-document-for-the-reporting-of-daily-air-quailty.pdf
+    licence: US government work, public domain
+    sha256: b69de26a0f3d4603572595fc8b49be8fd157fd0faaaab023410bb13b4b6e5e0c

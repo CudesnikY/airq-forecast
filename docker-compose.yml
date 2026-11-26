@@ -1,4 +1,4 @@
-# Локальний стек ЛР2: PostgreSQL, MinIO, MLflow, Airflow 3.
+# Локальний стек: PostgreSQL (+pgvector), MinIO, MLflow, Airflow 3; vLLM у профілі llm (ЛР3).
 # Запуск: cp .env.example .env && make up
 name: airq
 
@@ -9,7 +9,7 @@ x-minio-env: &minio-env
 
 services:
   postgres:
-    image: postgres:16
+    image: pgvector/pgvector:pg16   # PostgreSQL 16 з розширенням pgvector (ЛР3)
     environment:
       POSTGRES_PASSWORD: postgres
     ports: ["5432:5432"]
@@ -77,6 +77,29 @@ services:
       - ./data:/opt/airflow/project/data:ro
     ports: ["8080:8080"]
 
+  # ЛР3: локальна LLM з OpenAI-сумісним API. Потрібна GPU NVIDIA (на Windows: Docker Desktop + WSL2).
+  # Запуск: make llm-up (docker compose --profile llm up -d vllm)
+  vllm:
+    image: vllm/vllm-openai:v0.34.0
+    profiles: ["llm"]
+    entrypoint: ["vllm", "serve"]
+    command:
+      - ${LLM_MODEL:-Qwen/Qwen2.5-7B-Instruct-AWQ}
+      - --max-model-len=4096
+      - --gpu-memory-utilization=0.85
+      - --seed=42
+    environment:
+      HF_TOKEN: ${HF_TOKEN:-}
+    ports: ["8000:8000"]
+    shm_size: 1g
+    volumes: [hfcache:/root/.cache/huggingface]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - {driver: nvidia, count: all, capabilities: [gpu]}
+
 volumes:
   pgdata:
   miniodata:
+  hfcache:
