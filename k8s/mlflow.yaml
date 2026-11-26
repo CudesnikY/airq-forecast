@@ -24,6 +24,9 @@ spec:
             - --host=0.0.0.0
             - --port=5000
             - --allowed-hosts=*
+            # один воркер: за замовчуванням MLflow 3 запускає кілька процесів uvicorn,
+            # і под виходив за ліміт пам'яті (OOMKilled)
+            - --workers=1
           ports: [{name: http, containerPort: 5000}]
           env:
             - {name: MLFLOW_S3_ENDPOINT_URL, value: "http://s3:9000"}
@@ -34,18 +37,22 @@ spec:
               valueFrom: {secretKeyRef: {name: airq-secrets, key: AWS_ACCESS_KEY_ID}}
             - name: AWS_SECRET_ACCESS_KEY
               valueFrom: {secretKeyRef: {name: airq-secrets, key: AWS_SECRET_ACCESS_KEY}}
+          # перший старт мігрує схему бази і може тривати хвилину-дві
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 5
+            failureThreshold: 60
           readinessProbe:
             httpGet: {path: /health, port: http}
             periodSeconds: 5
             failureThreshold: 3
           livenessProbe:
             httpGet: {path: /health, port: http}
-            initialDelaySeconds: 30
             periodSeconds: 15
             failureThreshold: 4
           resources:
-            requests: {cpu: 100m, memory: 512Mi}
-            limits: {memory: 1536Mi}
+            requests: {cpu: 100m, memory: 768Mi}
+            limits: {memory: 2Gi}
 ---
 apiVersion: v1
 kind: Service
