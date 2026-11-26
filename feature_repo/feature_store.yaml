@@ -1,0 +1,15 @@
+project: airq
+provider: local
+registry: ../data/feast/registry.db
+offline_store:
+  type: postgres
+  host: ${AIRQ_PG_HOST}
+  port: 5432
+  database: airq
+  db_schema: features
+  user: airq
+  password: ${AIRQ_PG_PASSWORD}
+online_store:
+  type: sqlite
+  path: ../data/feast/online.db
+entity_key_serialization_version: 3

@@ -1,11 +1,71 @@
-.PHONY: setup lint format
+# Підвантажуємо .env (скопіювати з .env.example) і передаємо змінні в усі команди.
+-include .env
+export
 
-setup:  ## install the pinned environment from uv.lock
+AIRFLOW ?= docker compose exec -T airflow airflow
+DAG := airq_daily_etl
+DATE ?= 2016-03-05
+# шляхи так, як їх бачать воркери Airflow
+AIRFLOW_DATA ?= /opt/airflow/project/data
+PSQL ?= docker compose exec -T postgres psql -U airq -d airq
+
+.PHONY: setup lint test up down data data-push data-seed etl-backfill etl-run etl-rerun etl-count \
+        bad-data feast-apply feast-pit train reproduce
+
+setup:  ## встановити зафіксоване середовище з uv.lock
 	uv sync --frozen
 
-lint:  ## run the linter (same as pre-commit and CI)
+lint:  ## лінтер (те саме в pre-commit і CI)
 	uv run --frozen ruff check .
 	uv run --frozen ruff format --check .
 
-format:
-	uv run --frozen ruff format .
+test:
+	uv run --frozen pytest -q
+
+# ---- ЛР2 -----------------------------------------------------------------
+up:  ## PostgreSQL, MinIO, MLflow (:5000), Airflow (:8080)
+	docker compose up -d --build
+
+down:
+	docker compose down
+
+data:  ## забрати з remote на MinIO сирі дані версії з data/raw.dvc
+	uv run --frozen dvc pull data/raw
+	uv run --frozen dvc status
+
+data-push:
+	uv run --frozen dvc push
+
+data-seed:  ## тільки для свіжого порожнього MinIO: завантажити, звірити суми, push
+	uv run --frozen python scripts/seed_remote.py
+
+etl-backfill:  ## тиждень перед DATE, щоб віконні ознаки мали історію
+	$(AIRFLOW) dags unpause $(DAG)
+	$(AIRFLOW) backfill create --dag-id $(DAG) --from-date 2016-02-27 --to-date 2016-03-04
+
+etl-run:  ## один запуск для logical date DATE
+	$(AIRFLOW) dags trigger $(DAG) --logical-date $(DATE)T00:00:00+00:00 --run-id manual_$(DATE)
+
+etl-rerun:  ## повторно прогнати той самий інтервал (clear існуючого запуску)
+	$(AIRFLOW) tasks clear $(DAG) -s $(DATE)T00:00:00+00:00 -e $(DATE)T00:00:00+00:00 -y
+
+etl-count:  ## кількість рядків у сховищі за DATE
+	$(PSQL) -c "SELECT count(*) AS rows, count(DISTINCT station) AS stations, min(ts), max(ts) \
+	  FROM clean.hourly_measurements WHERE ts >= '$(DATE)' AND ts < date '$(DATE)' + 1;"
+
+bad-data:  ## пошкоджена копія DATE=2016-03-06 і запуск, який має впасти на quality_check
+	uv run --frozen python scripts/make_bad_data.py --day $(DATE) --out data/bad
+	$(AIRFLOW) dags trigger $(DAG) --logical-date $(DATE)T00:00:00+00:00 --run-id bad_data_$(DATE) \
+	  --conf '{"raw_dir": "$(AIRFLOW_DATA)/bad"}'
+
+feast-apply:
+	cd feature_repo && uv run --frozen feast apply
+
+feast-pit:  ## перевірка point-in-time вибірки
+	uv run --frozen python scripts/feast_pit_demo.py
+
+train:  ## baseline + модель у MLflow, модель реєструється як @champion
+	uv run --frozen python -m airq.train
+
+reproduce:  ## відтворити модель @champion за її версією даних і git commit
+	uv run --frozen python -m airq.reproduce --alias champion

@@ -1,0 +1,6 @@
+[core]
+    autostage = true
+    remote = minio
+['remote "minio"']
+    url = s3://airq-dvc/store
+    endpointurl = http://localhost:9000

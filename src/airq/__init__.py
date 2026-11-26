@@ -1,3 +1,3 @@
-"""Air quality forecasting system (course project)."""
+"""Система прогнозу якості повітря (курсовий проєкт)."""
 
 __version__ = "0.1.0"

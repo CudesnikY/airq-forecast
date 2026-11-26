@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 .ruff_cache/
 .env
+data/bad/
+data/feast/
